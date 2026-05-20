@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+<meta name="theme-color" content="#0b0a08">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Vault Demo">
+<title>Collectibles Vault — Demo Version</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Karla:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--font-display:'Cormorant Garamond',serif;--font-body:'Karla',sans-serif;
+  --bg:#0b0a08;--bg2:#111009;--bg3:#161410;--bg4:#1e1b16;
+  --gold:#c9a84c;--gold2:rgba(201,168,76,.12);--gold3:rgba(201,168,76,.25);
+  --text:#dfd5bc;--muted:#8a7f6a;--dim:#4a4030;
+  --border:#252018;--green:#4a9a6a;--red:#c0504a;
+}
+body{background:var(--bg);color:var(--text);font-family:var(--font-body);height:100vh;overflow:hidden;display:flex}
+#app{display:flex;width:100%;height:100vh;overflow:hidden}
+#sb{width:230px;background:#070604;border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0}
+.logo{padding:22px 18px 18px;border-bottom:1px solid var(--border)}
+.logo-name{font-family:var(--font-display);font-size:21px;font-weight:600;color:var(--gold);letter-spacing:.02em}
+.logo-sub{font-size:10px;color:var(--dim);letter-spacing:.12em;text-transform:uppercase;margin-top:3px}
+nav{padding:10px 8px;flex:1;overflow-y:auto}
+.ni{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:5px;cursor:pointer;font-size:13px;color:var(--muted);transition:all .12s;margin-bottom:2px;border:1px solid transparent;user-select:none}
+.ni:hover{background:var(--bg4);color:var(--text)}
+.ni.on{background:var(--gold2);color:var(--gold);border-color:var(--gold3)}
+.ni svg{width:15px;height:15px;flex-shrink:0;opacity:.7}
+.ni.on svg{opacity:1}
+.nbadge{background:var(--gold);color:#0b0a08;border-radius:10px;font-size:10px;font-weight:600;padding:1px 6px;margin-left:auto;line-height:1.6}
+.nbadge.red{background:var(--red);color:#fff}
+.sb-footer{padding:14px 18px;border-top:1px solid var(--border)}
+.sfl{font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:.1em;margin-bottom:3px}
+.sfv{font-family:var(--font-display);font-size:21px;color:var(--gold);font-weight:600}
+.sfc{font-size:11px;color:var(--muted);margin-top:2px}
+#main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+#content{flex:1;overflow-y:auto;padding:28px 32px 60px}
+::-webkit-scrollbar{width:5px;height:5px}::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#2a2418;border-radius:3px}
+.vh{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px}
+.vt{font-family:var(--font-display);font-size:26px;font-weight:600}
+.vsub{font-size:12px;color:var(--dim);margin-top:3px}
+.sg{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:24px}
+.sc{background:var(--bg3);border:1px solid var(--border);border-radius:7px;padding:14px 16px}
+.sc.hi{border-color:var(--gold3);background:var(--gold2);grid-column:span 2}
+.sc.al{border-color:var(--gold3)}
+.sl{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--dim);margin-bottom:7px}
+.sv{font-family:var(--font-display);font-size:20px;font-weight:600}
+.sv.lg{font-size:28px}
+.grn{color:var(--green)}.red{color:var(--red)}.gld{color:var(--gold)}
+.cr{display:grid;grid-template-columns:1fr 1.6fr;gap:14px;margin-bottom:24px}
+.cc{background:var(--bg3);border:1px solid var(--border);border-radius:7px;padding:18px}
+.ct{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--dim);margin-bottom:10px}
+.cl{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:4px}
+.cli{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted)}
+.cld{width:8px;height:8px;border-radius:2px;flex-shrink:0}
+.fb{display:flex;gap:8px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+input,select,textarea{background:var(--bg2);border:1px solid var(--border);color:var(--text);padding:7px 11px;border-radius:4px;font-family:var(--font-body);font-size:13px;width:100%;outline:none;transition:border-color .12s}
+input:focus,select:focus,textarea:focus{border-color:var(--gold)}
+select{cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%238a7f6a'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center;padding-right:26px}
+select option{background:#161410}
+.sw{position:relative;flex:1;min-width:200px}
+.si{position:absolute;left:10px;top:52%;transform:translateY(-50%);font-size:14px;color:var(--dim);pointer-events:none}
+.fb select{flex:0 0 auto;width:auto;min-width:130px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{padding:7px 10px;text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--dim);font-weight:500;border-bottom:1px solid var(--border);white-space:nowrap}
+th.r,td.r{text-align:right}
+td{padding:9px 10px;border-bottom:1px solid rgba(255,255,255,.025);vertical-align:middle}
+tbody tr:hover td{background:var(--bg4)}
+tbody tr.sel td{background:rgba(201,168,76,.06)}
+.tr-total td{border-top:1px solid var(--border);padding:11px 10px;font-size:14px}
+.sl-link{cursor:pointer;user-select:none;white-space:nowrap}
+.sl-link:hover{color:var(--text)}
+.pill{display:inline-block;padding:2px 7px;border-radius:4px;border:1px solid;font-size:10px;white-space:nowrap;font-weight:500;letter-spacing:.02em}
+.bp{background:var(--gold);color:#0b0a08;border:none;padding:8px 16px;border-radius:4px;font-family:var(--font-body);font-weight:600;font-size:13px;cursor:pointer;transition:opacity .12s;white-space:nowrap}
+.bp:hover{opacity:.88}
+.bg{background:transparent;border:1px solid var(--border);color:var(--muted);padding:7px 13px;border-radius:4px;font-family:var(--font-body);font-size:13px;cursor:pointer;transition:all .12s;white-space:nowrap}
+.bg:hover{border-color:var(--muted);color:var(--text)}
+.rb{background:transparent;border:none;color:var(--dim);font-size:13px;cursor:pointer;padding:3px 5px;border-radius:3px;transition:all .12s;line-height:1}
+.rb:hover{color:var(--text);background:var(--bg4)}
+.rb.d:hover{color:var(--red)}
+.stt{font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:var(--dim);margin:0 0 10px}
+.pag{display:flex;align-items:center;gap:8px;padding:14px 0 0;justify-content:flex-end;font-size:12px;color:var(--muted)}
+.pag button{background:transparent;border:1px solid var(--border);color:var(--muted);padding:4px 10px;border-radius:3px;cursor:pointer;font-size:12px;font-family:var(--font-body)}
+.pag button:hover{border-color:var(--muted);color:var(--text)}
+.pag button.on{border-color:var(--gold);color:var(--gold)}
+.empty{text-align:center;padding:60px 20px;color:var(--muted)}
+.empty-i{font-size:36px;opacity:.3;margin-bottom:12px}
+.empty-t{font-family:var(--font-display);font-size:18px;margin-bottom:6px}
+.empty-s{font-size:12px;color:var(--dim)}
+.mono{font-variant-numeric:tabular-nums}
+#detail-panel{width:340px;min-width:280px;max-width:80vw;background:#0c0b09;border-left:1px solid var(--border);display:none;flex-direction:column;overflow:hidden;flex-shrink:0}
+#detail-panel.open{display:flex}
+.dp-header{padding:16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.dp-title{font-family:var(--font-display);font-size:17px;font-weight:600;line-height:1.3}
+.dp-body{padding:16px;overflow-y:auto;flex:1}
+.dp-row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.04);font-size:12px;gap:8px}
+.dp-row:last-child{border-bottom:none}
+.dp-label{color:var(--muted);flex-shrink:0}
+.dp-value{color:var(--text);text-align:right;word-break:break-all}
+.dp-section{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--dim);margin:14px 0 6px;padding-bottom:4px;border-bottom:1px solid var(--border)}
+.demo-banner{background:rgba(201,168,76,.08);border-bottom:1px solid var(--gold3);padding:8px 20px;font-size:11px;color:var(--gold);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.spot-row{display:flex;gap:4px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.spot-val{color:var(--text);font-weight:500;font-size:13px}
+.chart-wrap{position:relative;height:220px;width:100%}
+body.theme-antiquity{--bg:#f7f0de;--bg2:#ede4ca;--bg3:#fdfaf0;--bg4:#e5dcc6;--gold:#8b5e14;--gold2:rgba(139,94,20,.15);--gold3:rgba(139,94,20,.28);--text:#1e140a;--muted:#7a6040;--dim:#b8a878;--border:#cdc0a0;--green:#2d6e40;--red:#962820}
+body.theme-antiquity #sb{background:#ede4ca;border-right:1px solid #cdc0a0}
+body.theme-antiquity input,body.theme-antiquity select,body.theme-antiquity textarea{background:#fdfaf0;color:#1e140a;border-color:#cdc0a0}
+body.theme-antiquity select option{background:#fdfaf0}
+body.theme-steel{--bg:#090c12;--bg2:#0f1420;--bg3:#131928;--bg4:#192030;--gold:#4a88c8;--gold2:rgba(74,136,200,.14);--gold3:rgba(74,136,200,.28);--text:#b8cce0;--muted:#506880;--dim:#283850;--border:#1e2c40;--green:#2a9060;--red:#c84040}
+body.theme-steel #sb{background:#0d1420}
+body.theme-steel input,body.theme-steel select,body.theme-steel textarea{background:#131928;color:#b8cce0;border-color:#1e2c40}
+body.theme-steel select option{background:#131928}
+body.theme-emerald{--bg:#060e08;--bg2:#0a1a0e;--bg3:#0e2014;--bg4:#122818;--gold:#3ab868;--gold2:rgba(58,184,104,.13);--gold3:rgba(58,184,104,.26);--text:#c0e0c8;--muted:#50806a;--dim:#254830;--border:#183824;--green:#38b060;--red:#c04848}
+body.theme-emerald #sb{background:#0a1a0e}
+body.theme-emerald input,body.theme-emerald select,body.theme-emerald textarea{background:#0e2014;color:#c0e0c8;border-color:#183824}
+body.theme-emerald select option{background:#0e2014}
+@media(max-width:900px){body{font-size:14px}#app{flex-direction:column}#sb{display:none!important}#mobile-header{display:flex!important;background:var(--bg2);border-bottom:1px solid var(--border);padding:10px 14px;align-items:center;gap:10px;flex-shrink:0}#mobile-header .brand{font-family:'Cormorant Garamond',serif;font-size:17px;color:var(--gold);flex:1}#mobile-tabs{display:flex!important;position:fixed;bottom:0;left:0;right:0;background:var(--bg2);border-top:1px solid var(--border);z-index:50;padding-bottom:env(safe-area-inset-bottom)}#mobile-tabs button{flex:1;background:transparent;border:0;color:var(--muted);padding:10px 4px;font-size:10px;text-transform:uppercase;letter-spacing:.04em;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;transition:color .15s}#mobile-tabs button.on{color:var(--gold)}#mobile-tabs button .ic{font-size:18px;line-height:1}#mobile-tabs button .bdg{background:var(--gold);color:#000;border-radius:8px;font-size:9px;font-weight:700;padding:1px 5px;min-width:14px;text-align:center}#main{padding-bottom:64px}#content{padding:14px 12px!important}}
+#mobile-header{display:none}#mobile-tabs{display:none}
+</style>
+</head>
+<body>
+<div id="app">
+<div id="sb">
+  <div class="logo">
+    <div class="logo-name">Collectibles Vault</div>
+    <div class="logo-sub">Demo Version</div>
+  </div>
+  <nav>
+    <div class="ni on" data-v="dash" onclick="nav('dash')">
+      <svg viewBox="0 0 16 16" fill="currentColor"><path d="M2 2h5v5H2zm7 0h5v5H9zm0 7h5v5H9zM2 9h5v5H2z"/></svg>
+      Dashboard
+    </div>
+    <div class="ni" data-v="inv" onclick="nav('inv')">
+      <svg viewBox="0 0 16 16" fill="currentColor"><path d="M2 4h12v1.5H2zm0 3h12v1.5H2zm0 3h8v1.5H2z"/></svg>
+      Inventory
+      <span id="b-total" class="nbadge" style="background:var(--border);color:var(--muted)">68</span>
+    </div>
+    <div class="ni" data-v="add" onclick="nav('add')">
+      <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 2a.75.75 0 01.75.75v4.5h4.5a.75.75 0 010 1.5h-4.5v4.5a.75.75 0 01-1.5 0v-4.5h-4.5a.75.75 0 010-1.5h4.5v-4.5A.75.75 0 018 2z"/></svg>
+      Add Record
+    </div>
+    <div class="ni" data-v="labels" onclick="nav('labels')">
+      <svg viewBox="0 0 16 16" fill="currentColor"><path d="M9 1L15 7l-7 7L2 8.5V1h7zm0 1.5H3.5v5.5L8 12.5l5.5-5.5L9 2.5zM6 5a1 1 0 110 2 1 1 0 010-2z"/></svg>
+      Labels Queue
+      <span id="b-labels" class="nbadge">3</span>
+    </div>
+    <div class="ni" data-v="dups" onclick="nav('dups')">
+      <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1a7 7 0 100 14A7 7 0 008 1zm0 1.5a5.5 5.5 0 110 11 5.5 5.5 0 010-11zM7.25 5v4.75h1.5V5h-1.5zm0 5.5v1.5h1.5v-1.5h-1.5z"/></svg>
+      Duplicates
+      <span id="b-dups" class="nbadge red" style="display:none">0</span>
+    </div>
+    <div class="ni" data-v="breakdown" onclick="nav('breakdown')">
+      <svg viewBox="0 0 16 16" fill="currentColor"><path d="M2 2h4v4H2V2zm0 6h4v6H2V8zm6-6h6v3H8V2zm0 5h6v7H8V7z"/></svg>
+      Category Breakdown
+    </div>
+    <div class="ni" data-v="settings" onclick="nav('settings')">
+      <svg viewBox="0 0 16 16" fill="currentColor" style="width:15px;height:15px;flex-shrink:0;opacity:.7"><circle cx="8" cy="8" r="2.5"/><path d="M14.5 7.36V8.64L13 8.89a5 5 0 01-.43 1.05l.84 1.21-1.5 1.5-1.21-.84a5 5 0 01-1.05.43L9.14 14.5H6.86L6.61 13a5 5 0 01-1.05-.43l-1.21.84-1.5-1.5.84-1.21A5 5 0 013 9.65L1.5 9.4V6.6L3 6.35A5 5 0 013.43 5.3L2.59 4.09l1.5-1.5L5.3 3.43A5 5 0 016.35 3L6.6 1.5h2.8L9.65 3a5 5 0 011.05.43l1.21-.84 1.5 1.5-.84 1.21A5 5 0 0113 6.35z"/></svg>
+      Settings
+    </div>
+  </nav>
+  <div class="sb-footer">
+    <div class="sfl">Total Value</div>
+    <div class="sfv" id="sb-val">$53,266.27</div>
+    <div class="sfc" id="sb-info">68 records · 19 categories</div>
+  </div>
+</div>
+<div id="main" style="display:flex;flex-direction:column;overflow:hidden">
+<div id="mobile-header">
+  <span class="brand">Collectibles Vault <span style="font-size:11px;color:var(--muted);font-family:Karla,sans-serif">Demo</span></span>
+  <span style="font-size:11px;color:var(--muted)">68 records</span>
+</div>
+<div class="demo-banner">
+  <span>📋 <strong style="color:var(--gold)">Demo Version</strong> — Simulated data only. Add/edit actions show realistic status messages.</span>
+  <div class="spot-row">
+    <span>Au <span class="spot-val">$3,287.45</span></span>
+    <span style="color:var(--dim)">·</span>
+    <span>Ag <span class="spot-val">$32.85</span></span>
+    <span style="color:var(--dim)">·</span>
+    <span>Pt <span class="spot-val">$989.50</span></span>
+    <span style="color:var(--dim)">·</span>
+    <span style="color:var(--green);font-size:11px">● Live</span>
+  </div>
+</div>
+<div id="content"></div>
+</div>
+<div id="detail-panel">
+  <div class="dp-header">
+    <div class="dp-title" id="dp-title">Item Details</div>
+    <div style="display:flex;gap:4px;align-items:center">
+      <button class="rb" onclick="editItem()" title="Edit record" style="font-size:14px">✎</button>
+      <button class="rb" onclick="closeDetail()" title="Close">✕</button>
+    </div>
+  </div>
+  <div class="dp-body" id="dp-body"></div>
+</div>
+</div>
+<div id="mobile-tabs">
+  <button data-v="dash" onclick="nav('dash')"><span class="ic">📊</span><span>Dashboard</span></button>
+  <button data-v="inv" onclick="nav('inv')"><span class="ic">📋</span><span>Inventory</span><span class="bdg" id="m-b-total">68</span></button>
+  <button data-v="add" onclick="nav('add')"><span class="ic">＋</span><span>Add</span></button>
+  <button data-v="labels" onclick="nav('labels')"><span class="ic">🏷️</span><span>Labels</span><span class="bdg" id="m-b-labels">3</span></button>
+  <button data-v="settings" onclick="nav('settings')"><span class="ic">⚙️</span><span>Settings</span></button>
+</div>
+<script>
+const SPOTS = {gold:3287.45,silver:32.85,platinum:989.50,palladium:915.00,copper:4.62};
+const GC = {
+  'Precious Metals':'#c9a84c','Coins':'#4a7ab5','Currency & Notes':'#4a9a6a',
+  'Collectibles':'#d45c8a','Sets':'#9060b0','Other':'#707070'
+};
+const GO = ['Precious Metals','Coins','Currency & Notes','Collectibles','Sets','Other'];
+const SHEETS = [
+  {key:'gold',label:'Gold Bullion',group:'Precious Metals'},
+  {key:'silver',label:'Silver Bullion',group:'Precious Metals'},
+  {key:'copper',label:'Copper Bullion',group:'Precious Metals'},
+  {key:'platinum',label:'Platinum Bullion',group:'Precious Metals'},
+  {key:'palladium',label:'Palladium Bullion',group:'Precious Metals'},
+  {key:'gradedSilver',label:'Graded Silver Coins',group:'Coins'},
+  {key:'rawSilver',label:'RAW Silver Coins',group:'Coins'},
+  {key:'gradedUS',label:'Graded US Non-Silver',group:'Coins'},
+  {key:'rawUS',label:'RAW US Non-Silver',group:'Coins'},
+  {key:'gradedForeign',label:'Graded Foreign Coins',group:'Coins'},
+  {key:'rawForeign',label:'RAW Foreign Coins',group:'Coins'},
+  {key:'ancient',label:'Ancient Coins',group:'Coins'},
+  {key:'usNotes',label:'US Notes',group:'Currency & Notes'},
+  {key:'confederate',label:'Confederate Notes',group:'Currency & Notes'},
+  {key:'obsolete',label:'Obsolete Notes',group:'Currency & Notes'},
+  {key:'foreignNotes',label:'Foreign Notes',group:'Currency & Notes'},
+  {key:'fractional',label:'Fractional Currency',group:'Currency & Notes'},
+  {key:'sportsCards',label:'Graded Sports Cards',group:'Collectibles'},
+  {key:'rawSportsCards',label:'RAW Sports Cards',group:'Collectibles'},
+  {key:'tradingCards',label:'Trading Cards',group:'Collectibles'},
+  {key:'comicBooks',label:'Comic Books',group:'Collectibles'},
+  {key:'stamps',label:'Stamps & Philately',group:'Collectibles'},
+  {key:'watches',label:'Vintage Watches',group:'Collectibles'},
+  {key:'memorabilia',label:'Autographs & Memorabilia',group:'Collectibles'},
+  {key:'mintSets',label:'US Mint Sets',group:'Sets'},
+  {key:'other',label:'Other',group:'Other'},
+];
+const SHEET_MAP = Object.fromEntries(SHEETS.map(s=>[s.key,s]));
+const SHEET_LABELS = Object.fromEntries(SHEETS.map(s=>[s.key,s.label]));
+
+const D = {
+gold:[
+  {id:'1',karat:24,weight:0.005,cost:25,meltValue:16.44,composition:'Nugget',denomination:'Alaska'},
+  {id:'2',karat:24,weight:0.005,cost:25,meltValue:16.44,composition:'Nugget',denomination:'Yukon'},
+  {id:'3',karat:24,weight:0.0215,cost:90,meltValue:70.68,composition:'Nugget',denomination:'Sinaloa MX'},
+  {id:'6',karat:24,weight:0.0056,cost:56,meltValue:18.40,composition:'Nugget',denomination:'Yukon'},
+  {id:'48',karat:24,weight:0.005,cost:41,meltValue:16.44,composition:'Heads & Tails',denomination:null},
+  {id:'B748',karat:24,weight:0.001,cost:18,meltValue:3.29,composition:'Bar',denomination:null},
+  {id:'B772',karat:24,weight:0.002,cost:25,meltValue:6.57,composition:'Bar',denomination:null},
+],
+silver:[
+  {id:'1164',purity:0.999,weight:1.0,cost:39,meltValue:32.85,description:'Seated Liberty Design'},
+  {id:'1186',purity:0.999,weight:5.0,cost:163.41,meltValue:164.25,description:'Buffalo Bar'},
+  {id:'1187',purity:0.999,weight:5.0,cost:160,meltValue:164.25,description:'Liberty Bell Bar'},
+  {id:'1198',purity:0.999,weight:1.0,cost:32,meltValue:32.85,description:'Pyromet Silver Card'},
+  {id:'1250',purity:0.999,weight:1.0,cost:33,meltValue:32.85,description:'Aztec Round'},
+  {id:'1281',purity:0.999,weight:1.0,cost:33,meltValue:32.85,description:'Buffalo Round'},
+  {id:'1656',purity:0.999,weight:1.0,cost:76,meltValue:32.85,description:'Engelhard Prospector 1985'},
+],
+copper:[
+  {id:'Y001',purity:0.999,weight:5.0,cost:10,meltValue:1.58},
+  {id:'Y002',purity:0.999,weight:5.0,cost:10,meltValue:1.58},
+],
+platinum:[
+  {id:'1386',purity:0.999,weightG:1.0,cost:37.5,meltValue:31.83},
+  {id:'1387',purity:0.999,weightG:1.0,cost:37.5,meltValue:31.83},
+],
+palladium:[
+  {id:'1437',purity:0.999,weightG:1.0,cost:22,meltValue:29.44},
+],
+gradedSilver:[
+  {id:'2001',country:'USA',series:'2014 S',category:'Kennedy Half',weight:0.362,silverContent:0.9,denomination:'.50 Cents',serial:'3871224-038',grade:'PF 70 Ultra Cameo',gradingAuth:'NGC',mint:'San Francisco',cost:null,value:75,features:'Early Release/50th Anniversary'},
+  {id:'2014',country:'USA',series:'2021',category:'American Silver Eagle',weight:1.0,silverContent:0.999,denomination:'1.00',serial:'880925.69/42624647',grade:'MS 69',gradingAuth:'PCGS',mint:'',cost:36,value:62,features:'First Strike'},
+  {id:'2032',country:'USA',series:'1882 S',category:'Morgan Dollar',weight:0.7734,silverContent:0.9,denomination:'1.00',serial:'9744611801',grade:'MS 63',gradingAuth:'ICG',mint:'',cost:82,value:100,features:''},
+  {id:'2033',country:'USA',series:'1885',category:'Morgan Dollar',weight:0.7734,silverContent:0.9,denomination:'1.00',serial:'8167168-062',grade:'MS 63',gradingAuth:'NGC',mint:'',cost:null,value:110,features:'Original Bag Fragment'},
+  {id:'2041',country:'USA',series:'2020 S',category:'American Silver Eagle',weight:1.0,silverContent:0.999,denomination:'1.00',serial:'6081123-207',grade:'MS 70',gradingAuth:'NGC',mint:'',cost:56,value:90,features:'Emergency Production/First Day of Issue'},
+  {id:'2057',country:'USA',series:'2021',category:'American Silver Eagle',weight:1.0,silverContent:0.999,denomination:'1.00',serial:'888860.70/48234295',grade:'MS 70',gradingAuth:'PCGS',mint:'',cost:null,value:275,features:'Last Day of Production/Signed: Mike Piazza'},
+  {id:'1730',country:'USA',series:'2019 S',category:'American Silver Eagle',weight:1.0,silverContent:0.999,denomination:'1.00',serial:'823177.70/40179716',grade:'PR 70 DCAM',gradingAuth:'PCGS',mint:'',cost:115,value:450,features:'Signed Thomas Cleveland'},
+],
+rawSilver:[
+  {id:'261',series:'1891',country:'USA',category:'Liberty Seated Dime',weight:0.1808,silverContent:0.9,denomination:'.10 Cents',grade:'F',gradingAuth:'Herit Coin',cost:9,value:36,features:''},
+  {id:'1443',series:'1922',country:'USA',category:'Peace Dollar',weight:0.77344,silverContent:0.9,denomination:'1.00',grade:'MS 64',gradingAuth:'Self',cost:42,value:89,features:''},
+  {id:'1603',series:'1884 O',country:'USA',category:'Morgan Dollar',weight:0.7734,silverContent:0.9,denomination:'1.00',grade:'MS 65',gradingAuth:'Self',cost:69,value:175,features:''},
+  {id:'2096',series:'1921',country:'USA',category:'Morgan Dollar',weight:0.7734,silverContent:0.9,denomination:'1.00',grade:'AU 50',gradingAuth:'Self',cost:38,value:45,features:''},
+],
+gradedUS:[
+  {id:'1109',type:'Lincoln Penny',series:'2025 D',denomination:'1 Cent',serial:'9334400178',grade:'MS 67',gradingAuth:'ICG',cost:6,value:null,features:'Last Year of Issue/Signed'},
+  {id:'1595',type:'Kennedy Half',series:'1994 P',denomination:'.50 Cents',serial:'6194310138',grade:'MS 67+',gradingAuth:'ICG',cost:22,value:800,features:'Look in Red Book'},
+  {id:'2404',type:'Jefferson Nickel',series:'1967',denomination:'5 Cents',serial:'6354230103',grade:'MS 68',gradingAuth:'ICG',cost:21,value:65,features:''},
+],
+rawUS:[
+  {id:'23',type:'Indian Head',series:'1902',denomination:'.1 Cent',grade:'F',gradingAuth:'Herit Coin',cost:null,value:3,features:''},
+  {id:'123',type:'Buffalo Nickel',series:'1935',denomination:'.5 Cents',grade:'VF',gradingAuth:'Herit Coin',cost:null,value:5,features:''},
+],
+gradedForeign:[
+  {id:'2423',country:'Netherlands East India',series:'1795-1840',denomination:'Duit',silverWeight:null,silverContent:null,grade:'Genuine',serial:'976488.80/59859649',gradingAuth:'PCGS',cost:null,value:null,features:'Boston Tea Party'},
+],
+rawForeign:[
+  {id:'259',country:'Venezuela',series:'1919',denomination:'5 Bolivares',silverContent:0.9,grade:'',gradingAuth:'',cost:7,value:22,features:''},
+],
+ancient:[
+  {id:'2356',country:'Roman Empire',type:'Constantine I',series:'AD 307-337',serial:'2169635-042',grade:'AE 3/4',gradingAuth:'NGC',cost:40,value:null,features:''},
+  {id:'2364',country:'Roman Empire',type:'Claudius II',series:'AD 268-270',serial:'2169760-437',grade:'BI Double-Denarius',gradingAuth:'NGC',cost:28,value:null,features:''},
+],
+usNotes:[
+  {id:'0003',series:'1923',denomination:'$1',serial:'E50590564D',grade:'',gradingAuth:'',noteType:'Horse Blanket',sig1:'Speelman',sig2:'White',frNum:'F-237',cost:35,value:40,features:''},
+  {id:'0037',series:'1935 A',denomination:'$1',serial:'S42483584C',grade:'',gradingAuth:'',noteType:'Hawaii WW2',sig1:'Mellon',sig2:'Hodge',frNum:'F-2300',cost:25,value:65,features:''},
+  {id:'1000',series:'1928 A',denomination:'$2',serial:'A80302861A',grade:'',gradingAuth:'',noteType:'Red Seal',sig1:'Woods',sig2:'Mellon',frNum:'',cost:60,value:115,features:'Error Signature Covering Serial'},
+  {id:'1033',series:'1935 A',denomination:'$1',serial:'R93331446C',grade:'',gradingAuth:'',noteType:'Gold Certificate',sig1:'Julian',sig2:'Morganthau Jr',frNum:'',cost:75,value:95,features:''},
+  {id:'1060',series:'1913',denomination:'$10',serial:'B15181209B',grade:'',gradingAuth:'',noteType:'Horse Blanket',sig1:'',sig2:'Mellon',frNum:'',cost:72,value:120,features:''},
+],
+confederate:[
+  {id:'0007',state:'Richmond, VA',series:'1864',denomination:'$5',serial:'29787',grade:'',gradingAuth:'',noteType:'Confederate Currency',sig1:'Jones',sig2:'Walker',frNum:'',cost:51,value:60,features:''},
+  {id:'0008',state:'Richmond, VA',series:'1864',denomination:'$10',serial:'37707',grade:'',gradingAuth:'',noteType:'Confederate Currency — Type 68',sig1:'Keatinge',sig2:'Ball',frNum:'',cost:64,value:150,features:''},
+],
+obsolete:[
+  {id:'0137',state:'',series:'1852',denomination:'$1',serial:'783',grade:'',gradingAuth:'',sig1:'Bell',sig2:'Tyler',cost:null,value:180,features:''},
+],
+foreignNotes:[
+  {id:'0407',country:'Hungary',series:'1945',denomination:'1,000,000 Pengo',serial:'20307',grade:'UNC',gradingAuth:'Self',noteType:'',cost:5,value:110,features:''},
+],
+fractional:[
+  {id:'0116',state:'',denomination:'5¢ Fractional',grade:'45 PPQ Extremely Fine',gradingAuth:'PCGS',frNum:'1233',cost:null,value:65,features:'Second Issue'},
+],
+// ── SPORTS CARDS ─────────────────────────────────────────────
+sportsCards:[
+  {id:'SC001',player:'Mickey Mantle',year:'1952',brand:'Topps',cardNum:'311',sport:'Baseball',grade:'PSA 4',gradingAuth:'PSA',serial:'12074821',cost:12000,value:24500,condition:'VG-EX',team:'New York Yankees',features:'Rookie-era card; Topps flagship set'},
+  {id:'SC002',player:'Michael Jordan',year:'1986-87',brand:'Fleer',cardNum:'57',sport:'Basketball',grade:'PSA 8',gradingAuth:'PSA',serial:'45892013',cost:3500,value:8750,condition:'NM-MT',team:'Chicago Bulls',features:'Rookie card; white border, gold foil'},
+  {id:'SC003',player:'Wayne Gretzky',year:'1979-80',brand:'Topps',cardNum:'18',sport:'Hockey',grade:'PSA 7',gradingAuth:'PSA',serial:'23019874',cost:2200,value:4800,condition:'NM',team:'Edmonton Oilers',features:'Rookie card; The Great One'},
+  {id:'SC004',player:'LeBron James',year:'2003-04',brand:'Upper Deck',cardNum:'302',sport:'Basketball',grade:'PSA 10',gradingAuth:'PSA',serial:'78234561',cost:18000,value:35000,condition:'GEM MT',team:'Cleveland Cavaliers',features:'Rookie card; Gem Mint population 38'},
+  {id:'SC005',player:'Pete Rose',year:'1963',brand:'Topps',cardNum:'537',sport:'Baseball',grade:'PSA 6',gradingAuth:'PSA',serial:'09123456',cost:450,value:875,condition:'EX-MT',team:'Cincinnati Reds',features:'Rookie card; The Hit King'},
+  {id:'SC006',player:'Jim Brown',year:'1958',brand:'Topps',cardNum:'62',sport:'Football',grade:'PSA 5',gradingAuth:'PSA',serial:'05678901',cost:1200,value:2400,condition:'EX',team:'Cleveland Browns',features:'Rookie card; all-time rushing great'},
+  {id:'SC007',player:'Mike Trout',year:'2009',brand:'Bowman Chrome',cardNum:'BC1',sport:'Baseball',grade:'BGS 9.5',gradingAuth:'BGS',serial:'11234567',cost:85,value:380,condition:'GEM MT+',team:'Los Angeles Angels',features:'Prospect RC; silver refractor'},
+  {id:'SC008',player:'Patrick Mahomes',year:'2017',brand:'Panini Prizm',cardNum:'269',sport:'Football',grade:'PSA 10',gradingAuth:'PSA',serial:'99874321',cost:780,value:2200,condition:'GEM MT',team:'Kansas City Chiefs',features:'Rookie card; silver prizm'},
+],
+rawSportsCards:[
+  {id:'SC101',player:'Sandy Koufax',year:'1957',brand:'Topps',cardNum:'302',sport:'Baseball',grade:'VG-EX',gradingAuth:'Self',cost:120,value:285,condition:'VG-EX',team:'Brooklyn Dodgers',features:'Hall of Fame lefty'},
+  {id:'SC102',player:'Joe Namath',year:'1965',brand:'Topps',cardNum:'122',sport:'Football',grade:'Good',gradingAuth:'Self',cost:85,value:180,condition:'Good',team:'New York Jets',features:'Rookie card; Broadway Joe'},
+  {id:'SC103',player:'Larry Bird',year:'1980-81',brand:'Topps',cardNum:'68',sport:'Basketball',grade:'VG',gradingAuth:'Self',cost:95,value:220,condition:'VG',team:'Boston Celtics',features:'Rookie card; Celtic legend'},
+  {id:'SC104',player:'Gordie Howe',year:'1954-55',brand:'Topps',cardNum:'8',sport:'Hockey',grade:'VG',gradingAuth:'Self',cost:180,value:420,condition:'VG',team:'Detroit Red Wings',features:'Mr. Hockey'},
+],
+// ── TRADING CARDS ─────────────────────────────────────────────
+tradingCards:[
+  {id:'TC001',name:'Charizard',year:'1999',brand:'Pokémon Base Set',cardNum:'4/102',type:'Holo Rare',grade:'PSA 9',gradingAuth:'PSA',serial:'61823445',cost:4500,value:9800,game:'Pokémon',language:'English',features:'1st Edition shadow-less; Holofoil'},
+  {id:'TC002',name:'Charizard',year:'2002',brand:'Pokémon Legendary Collection',cardNum:'3/110',type:'Holo Rare',grade:'PSA 8',gradingAuth:'PSA',serial:'43219876',cost:380,value:720,game:'Pokémon',language:'English',features:'Reverse holo border'},
+  {id:'TC003',name:'Blastoise',year:'1999',brand:'Pokémon Base Set',cardNum:'2/102',type:'Holo Rare',grade:'PSA 8',gradingAuth:'PSA',serial:'55678234',cost:245,value:580,game:'Pokémon',language:'English',features:'1st Edition'},
+  {id:'TC004',name:'Crystal Charizard',year:'2003',brand:'Pokémon Aquapolis',cardNum:'H2/H32',type:'Crystal Holo',grade:'PSA 9',gradingAuth:'PSA',serial:'72341987',cost:2800,value:6400,game:'Pokémon',language:'English',features:'e-Card series; extremely scarce crystal'},
+  {id:'TC005',name:'Black Lotus',year:'1993',brand:'Magic: The Gathering',cardNum:'n/a',type:'Power 9 Artifact',grade:'BGS 7.5',gradingAuth:'BGS',serial:'BG993412',cost:45000,value:85000,game:'MTG',language:'English',features:'Alpha print run; Richard Garfield design; most iconic MTG card'},
+  {id:'TC006',name:'Mox Sapphire',year:'1993',brand:'Magic: The Gathering',cardNum:'n/a',type:'Power 9 Artifact',grade:'PSA 8',gradingAuth:'PSA',serial:'27654321',cost:8500,value:15000,game:'MTG',language:'English',features:'Beta print run; Power 9 set piece'},
+  {id:'TC007',name:'Pikachu Illustrator',year:'1998',brand:'Pokémon CoroCoro',cardNum:'promo',type:'Promo',grade:'PSA 7',gradingAuth:'PSA',serial:'98765001',cost:32000,value:75000,game:'Pokémon',language:'Japanese',features:'Only 39 known to exist; given to Pokémon illustration contest winners'},
+  {id:'TC008',name:'Charizard VMAX',year:'2020',brand:'Pokémon Shining Fates',cardNum:'SV107/SV122',type:'Shiny VMAX',grade:'PSA 10',gradingAuth:'PSA',serial:'10234567',cost:285,value:620,game:'Pokémon',language:'English',features:'Shiny Vault; black-star promo-style art'},
+],
+// ── COMIC BOOKS ─────────────────────────────────────────────
+comicBooks:[
+  {id:'CB001',title:'Amazing Fantasy',issueNum:'15',year:'1962',publisher:'Marvel',grade:'4.5',gradingAuth:'CGC',serial:'1234567890',cost:28000,value:48000,label:'Cream/Off-white pages',variant:'',features:'1st appearance & origin of Spider-Man; Stan Lee / Steve Ditko'},
+  {id:'CB002',title:'Amazing Spider-Man',issueNum:'1',year:'1963',publisher:'Marvel',grade:'3.0',gradingAuth:'CGC',serial:'2345678901',cost:4200,value:8500,label:'Off-white pages',variant:'',features:'1st J. Jonah Jameson & Chameleon; Spider-Man solo series begins'},
+  {id:'CB003',title:'Incredible Hulk',issueNum:'181',year:'1974',publisher:'Marvel',grade:'9.4',gradingAuth:'CGC',serial:'3456789012',cost:8500,value:18000,label:'White pages',variant:'',features:'1st full appearance of Wolverine; Len Wein / Herb Trimpe'},
+  {id:'CB004',title:'Batman',issueNum:'1',year:'1940',publisher:'DC',grade:'1.8',gradingAuth:'CGC',serial:'4567890123',cost:35000,value:62000,label:'Brittle pages',variant:'',features:'1st Joker & Catwoman; Bob Kane'},
+  {id:'CB005',title:'X-Men',issueNum:'1',year:'1963',publisher:'Marvel',grade:'5.0',gradingAuth:'CGC',serial:'5678901234',cost:3800,value:7200,label:'Off-white pages',variant:'',features:'1st X-Men; Stan Lee / Jack Kirby; full team origin'},
+  {id:'CB006',title:'Detective Comics',issueNum:'27',year:'1939',publisher:'DC',grade:'1.0',gradingAuth:'CGC',serial:'6789012345',cost:95000,value:180000,label:'Incomplete — restored',variant:'',features:'1st appearance of Batman; Bob Kane'},
+  {id:'CB007',title:'Action Comics',issueNum:'1',year:'1938',publisher:'DC',grade:'Restored',gradingAuth:'CGC',serial:'7890123456',cost:8500,value:null,label:'Moderate (P) restoration',variant:'',features:'1st Superman; restored copy — collectible presentation piece'},
+  {id:'CB008',title:'Teenage Mutant Ninja Turtles',issueNum:'1',year:'1984',publisher:'Mirage',grade:'8.0',gradingAuth:'CGC',serial:'8901234567',cost:2400,value:5500,label:'White pages',variant:'1st print',features:'1st TMNT; Eastman & Laird; only 3,000 copies printed'},
+],
+// ── STAMPS ─────────────────────────────────────────────────
+stamps:[
+  {id:'ST001',name:'Inverted Jenny',issue:'1918',denomination:'24¢',country:'USA',color:'Carmine & Blue',certNum:'PSE 80',gradingAuth:'PSE',serial:'PS0012345',cost:380000,value:475000,condition:'VF',features:'Scott C3a; Curtiss JN-4 biplane printed upside-down; single stamp'},
+  {id:'ST002','1847 5¢ Ben Franklin':null,name:'5¢ Benjamin Franklin',issue:'1847',denomination:'5¢',country:'USA',color:'Red Brown',certNum:'PSE 75',gradingAuth:'PSE',serial:'PS0056789',cost:850,value:1200,condition:'VF-XF',features:'Scott #1; first US adhesive postage stamp'},
+  {id:'ST003',name:'Zeppelin — Atlantic',issue:'1930',denomination:'65¢',country:'USA',color:'Blue',certNum:'APEX VF',gradingAuth:'APEX',serial:'AX0034521',cost:285,value:420,condition:'VF',features:'Scott C13; Graf Zeppelin 1st Europe-Pan Am flight'},
+  {id:'ST004',name:'$5 Columbian Exposition',issue:'1893',denomination:'$5',country:'USA',color:'Black',certNum:'PSE 70',gradingAuth:'PSE',serial:'PS0098765',cost:320,value:480,condition:'F-VF',features:'Scott #245; highest value Columbian stamp'},
+  {id:'ST005',name:'4¢ Lincoln Stamp',issue:'1954',denomination:'4¢',country:'USA',color:'Red Violet',certNum:null,gradingAuth:'Self',serial:'',cost:2,value:8,condition:'MNH',features:'Scott #1036; Liberty series; mint never-hinged block of 4'},
+  {id:'ST006',name:'British Penny Black',issue:'1840',denomination:'1d',country:'Great Britain',color:'Black',certNum:'RPSL Cert',gradingAuth:'RPSL',serial:'RPL0012',cost:1800,value:2800,condition:'Used F-VF',features:'World\'s first adhesive postage stamp; Queen Victoria portrait'},
+  {id:'ST007',name:'1869 Pictorial 90¢',issue:'1869',denomination:'90¢',country:'USA',color:'Carmine & Black',certNum:'PSE 72',gradingAuth:'PSE',serial:'PS0011234',cost:180,value:285,condition:'F-VF',features:'Scott #122; Lincoln/Eagle pictorial; center invert possible variant'},
+],
+// ── WATCHES ────────────────────────────────────────────────
+watches:[
+  {id:'WA001',brand:'Rolex',model:'Submariner',reference:'5512',year:'1965',condition:'Very Good+',serial:'1278456',movement:'Cal. 1530 Auto',case:'Oyster 40mm Stainless',dial:'Matte black',cost:12500,value:22000,features:'Crown-down crown guards; gilt chapter ring; tropical dial'},
+  {id:'WA002',brand:'Omega',model:'Speedmaster Professional',reference:'ST 145.012-67',year:'1967',condition:'Very Good',serial:'26423819',movement:'Cal. 321 Lemania Manual',case:'42mm Steel',dial:'Black with applied indices',cost:3200,value:5800,features:'Pre-Moon; "Swiss Made" only dial; hesalite crystal'},
+  {id:'WA003',brand:'Rolex',model:'Daytona',reference:'6241',year:'1969',condition:'Good',serial:'2214098',movement:'Valjoux 727 Manual',case:'Oyster 37mm Steel',dial:'Black exotic "Paul Newman"',cost:28000,value:55000,features:'Exotic "Daytona" dial; pump pushers; holy grail Daytona ref'},
+  {id:'WA004',brand:'Patek Philippe',model:'Calatrava',reference:'570',year:'1974',condition:'Excellent',serial:'892341',movement:'Cal. 27-460 Auto',case:'18k Yellow Gold 36mm',dial:'Silver with dauphine hands',cost:8500,value:14000,features:'Classic dress watch; signed crown; leather strap w/ PP clasp'},
+  {id:'WA005',brand:'Longines',model:'30L',reference:'L817.2',year:'1960',condition:'Very Good',serial:'9823451',movement:'Cal. 30L Manual',case:'34mm Steel',dial:'Cream with Arabic numerals',cost:285,value:520,features:'Ultra-thin movement; original crown; vintage patina'},
+  {id:'WA006',brand:'Audemars Piguet',model:'Royal Oak',reference:'15202ST',year:'1996',condition:'Excellent',serial:'D61023',movement:'Cal. 2121 Auto',case:'39mm Steel',dial:'"Grande Tapisserie" grey',cost:18500,value:35000,features:'Jumbo edition; original AP bracelet; serviced 2023'},
+],
+// ── AUTOGRAPHS & MEMORABILIA ───────────────────────────────
+memorabilia:[
+  {id:'MEM001',item:'Signed Baseball',player:'Babe Ruth',year:'c.1940',authenticator:'JSA',certNum:'JSA XX45678',cost:12000,value:28000,condition:'VG',sport:'Baseball',team:'New York Yankees',features:'Single-signed OAL baseball; blue fountain pen; bold signature'},
+  {id:'MEM002',item:'Signed Jersey',player:'Michael Jordan',year:'1997',authenticator:'UDA',certNum:'UDA-MJ-2341',cost:2800,value:5500,condition:'Excellent',sport:'Basketball',team:'Chicago Bulls',features:'#23 red jersey; Upper Deck Authenticated hologram; Bulls 1997 Finals'},
+  {id:'MEM003',item:'Signed 8×10 Photo',player:'Mickey Mantle',year:'1990',authenticator:'PSA/DNA',certNum:'PSA-AD35612',cost:850,value:1800,condition:'NM',sport:'Baseball',team:'New York Yankees',features:'8×10 color photo of 1956 Triple Crown pose; blue Sharpie'},
+  {id:'MEM004',item:'Signed Boxing Gloves',player:'Muhammad Ali',year:'1985',authenticator:'JSA',certNum:'JSA WW12345',cost:1200,value:2400,condition:'Very Good',sport:'Boxing',team:'',features:'Pair of red Everlast gloves; signed "Muhammad Ali" in black marker'},
+  {id:'MEM005',item:'Game-Used Baseball',player:'None (World Series)',year:'1969',authenticator:'Steiner Sports',certNum:'STN-WS69-001',cost:450,value:850,condition:'Good+',sport:'Baseball',team:'New York Mets',features:'1969 World Series Game 4; Mets miracle season; Steiner COA'},
+  {id:'MEM006',item:'Signed Helmet',player:'Joe Montana',year:'1994',authenticator:'PSA/DNA',certNum:'PSA-AD98765',cost:680,value:1400,condition:'Excellent',sport:'Football',team:'Kansas City Chiefs',features:'Riddell authentic; signed in silver Sharpie; "Super Bowl XIX MVP" inscription'},
+  {id:'MEM007',item:'Rookie Contract',player:'Wayne Gretzky',year:'1978',authenticator:'LOA from Estate',certNum:'GRZ-LOA-001',cost:15000,value:32000,condition:'Fine',sport:'Hockey',team:'Indianapolis Racers',features:'Original WHA Indianapolis Racers contract; pre-Oilers; fully executed'},
+],
+mintSets:[
+  {id:'RM01',year:'1963 P.C.',silver:'Y',cost:36,uncertValue:27,notes:'Proof Set'},
+  {id:'RM02',year:'1965 S.S.',silver:null,cost:8,uncertValue:4,notes:'Special Mint Set'},
+  {id:'RM15',year:'1997 S',silver:'Y',cost:44,uncertValue:45,notes:'Premier Silver Mint Set'},
+],
+other:[
+  {id:'0337',country:'USA',type:'Worlds Columbian Exposition Chicago Day Ticket',series:'1893',denomination:'',serial:'84486',grade:'',gradingAuth:'',cost:10,value:35,features:''},
+],
+};
+
+let ALL_ITEMS = [];
+let NEW_RECORDS = [];
+let PENDING_LABELS = new Set(['gradedSilver|2014','silver|1656','usNotes|0037','sportsCards|SC001','tradingCards|TC005','comicBooks|CB001']);
+
+function nv(v){if(v==null)return 0;if(typeof v==='number')return v;return parseFloat(String(v).replace(/[$,]/g,''))||0;}
+function cn(id){if(id==null)return '';return String(id).replace(/\.0+$/,'');}
+function fmt$(n){const v=parseFloat(n)||0;if(v===0)return '$0.00';return(v<0?'-$':'$')+Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function e(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+function liveMelt(sheet,r){
+  const sp=SPOTS;
+  if(sheet==='gold'){const w=nv(r.weight);if(w>0)return w*((nv(r.karat)||24)/24)*sp.gold;return nv(r.meltValue);}
+  if(sheet==='silver'){const w=nv(r.weight);if(w>0)return w*sp.silver;return nv(r.meltValue);}
+  if(sheet==='copper'){const w=nv(r.weight);if(w>0)return(w/14.5833)*sp.copper;return nv(r.meltValue);}
+  if(sheet==='platinum'){const g=nv(r.weightG);if(g>0)return(g/31.1035)*sp.platinum;return nv(r.meltValue);}
+  if(sheet==='palladium'){const g=nv(r.weightG);if(g>0)return(g/31.1035)*sp.palladium;return nv(r.meltValue);}
+  if(sheet==='gradedSilver'||sheet==='rawSilver'){const w=nv(r.weight);if(w>0)return w*sp.silver;return 0;}
+  return 0;
+}
+
+function buildFlat(){
+  ALL_ITEMS = [];
+  const push=(sheet,r,desc,grade,cost,value,oz)=>ALL_ITEMS.push({sheet,id:cn(r.id),desc,grade:grade||'',cost:nv(cost),value:nv(value),oz:nv(oz),raw:r});
+  D.gold.forEach(r=>push('gold',r,[r.composition,r.denomination].filter(Boolean).join(' — ')||'Gold','',r.cost,liveMelt('gold',r),r.weight));
+  D.silver.forEach(r=>push('silver',r,r.description||'Silver','',r.cost,liveMelt('silver',r),r.weight));
+  D.copper.forEach(r=>push('copper',r,'Copper Bullion','',r.cost,liveMelt('copper',r),r.weight));
+  D.platinum.forEach(r=>push('platinum',r,'Platinum','',r.cost,liveMelt('platinum',r),(nv(r.weightG)/31.1035)));
+  D.palladium.forEach(r=>push('palladium',r,'Palladium','',r.cost,liveMelt('palladium',r),(nv(r.weightG)/31.1035)));
+  D.gradedSilver.forEach(r=>push('gradedSilver',r,[r.category,r.series].filter(Boolean).join(' '),[r.grade,r.gradingAuth].filter(Boolean).join(' / '),r.cost,r.value||liveMelt('gradedSilver',r),r.weight));
+  D.rawSilver.forEach(r=>push('rawSilver',r,[r.category,r.series].filter(Boolean).join(' '),[r.grade,r.gradingAuth].filter(Boolean).join(' / '),r.cost,r.value||liveMelt('rawSilver',r),r.weight));
+  D.gradedUS.forEach(r=>push('gradedUS',r,[r.type,r.series].filter(Boolean).join(' '),[r.grade,r.gradingAuth].filter(Boolean).join(' / '),r.cost,r.value,0));
+  D.rawUS.forEach(r=>push('rawUS',r,[r.type,r.series].filter(Boolean).join(' '),[r.grade,r.gradingAuth].filter(Boolean).join(' / '),r.cost,r.value,0));
+  D.gradedForeign.forEach(r=>push('gradedForeign',r,[r.country,r.series].filter(Boolean).join(' '),[r.grade,r.gradingAuth].filter(Boolean).join(' / '),r.cost,r.value,0));
+  D.rawForeign.forEach(r=>push('rawForeign',r,[r.country,r.series].filter(Boolean).join(' '),[r.grade,r.gradingAuth].filter(Boolean).join(' / '),r.cost,r.value,0));
+  D.ancient.forEach(r=>push('ancient',r,[r.type,r.country,r.series].filter(Boolean).join(' · '),[r.grade,r.gradingAuth].filter(Boolean).join(' / '),r.cost,r.value,0));
+  D.usNotes.forEach(r=>push('usNotes',r,[r.noteType,r.series].filter(Boolean).join(' '),[r.grade,r.gradingAuth].filter(Boolean).join(' / '),r.cost,r.value,0));
+  D.confederate.forEach(r=>push('confederate',r,[r.noteType||r.state,r.series].filter(Boolean).join(' · '),[r.grade,r.gradingAuth].filter(Boolean).join(' / '),r.cost,r.value,0));
+  D.obsolete.forEach(r=>push('obsolete',r,[r.state,r.series].filter(Boolean).join(' '),'',r.cost,r.value,0));
+  D.foreignNotes.forEach(r=>push('foreignNotes',r,[r.country,r.series,r.denomination].filter(Boolean).join(' '),[r.grade,r.gradingAuth].filter(Boolean).join(' / '),r.cost,r.value,0));
+  D.fractional.forEach(r=>push('fractional',r,r.denomination||'Fractional',[r.grade,r.gradingAuth].filter(Boolean).join(' / '),r.cost,r.value,0));
+  D.sportsCards.forEach(r=>push('sportsCards',r,[r.player,r.brand,r.year].filter(Boolean).join(' · '),[r.grade,r.gradingAuth].filter(Boolean).join(' / '),r.cost,r.value,0));
+  D.rawSportsCards.forEach(r=>push('rawSportsCards',r,[r.player,r.brand,r.year].filter(Boolean).join(' · '),r.grade||r.condition||'',r.cost,r.value,0));
+  D.tradingCards.forEach(r=>push('tradingCards',r,[r.name,r.brand,r.year].filter(Boolean).join(' · '),[r.grade,r.gradingAuth].filter(Boolean).join(' / '),r.cost,r.value,0));
+  D.comicBooks.forEach(r=>push('comicBooks',r,[r.title,'#'+r.issueNum,r.year].filter(Boolean).join(' '),[r.grade,r.gradingAuth].filter(Boolean).join(' / '),r.cost,r.value,0));
+  D.stamps.forEach(r=>push('stamps',r,[r.name,r.issue].filter(Boolean).join(' · '),[r.condition,r.gradingAuth].filter(Boolean).join(' / '),r.cost,r.value,0));
+  D.watches.forEach(r=>push('watches',r,[r.brand,r.model,r.reference,r.year].filter(Boolean).join(' · '),r.condition||'',r.cost,r.value,0));
+  D.memorabilia.forEach(r=>push('memorabilia',r,[r.item,r.player,r.year].filter(Boolean).join(' · '),r.condition||'',r.cost,r.value,0));
+  D.mintSets.forEach(r=>push('mintSets',r,'US Mint Set '+r.year,'',r.cost,r.uncertValue||0,0));
+  D.other.forEach(r=>push('other',r,[r.type,r.series].filter(Boolean).join(' '),[r.grade,r.gradingAuth].filter(Boolean).join(' / '),r.cost,r.value,0));
+  document.getElementById('b-total').textContent = ALL_ITEMS.length;
+  document.getElementById('m-b-total').textContent = ALL_ITEMS.length;
+  document.getElementById('sb-info').textContent = ALL_ITEMS.length+' records · 26 categories';
+  updateSbTotal();
+}
+
+function updateSbTotal(){
+  const tot = ALL_ITEMS.reduce((s,i)=>s+Math.max(i.value,i.cost),0);
+  document.getElementById('sb-val').textContent = fmt$(tot);
+}
+
+const ST = {view:'dash',search:'',filterGroup:'all',filterSheet:'all',sortCol:'id',sortDir:'asc',page:1,perPage:30,selItem:null};
+let _charts = {};
+function destroyCharts(){for(const c of Object.values(_charts))c.destroy();_charts={};}
+
+function nav(v){
+  ST.view=v;ST.page=1;ST.selItem=null;
+  closeDetail();destroyCharts();
+  document.querySelectorAll('.ni').forEach(el=>el.classList.toggle('on',el.dataset.v===v));
+  document.querySelectorAll('#mobile-tabs button').forEach(el=>el.classList.toggle('on',el.dataset.v===v));
+  if(v==='dash')renderDash();
+  else if(v==='inv')renderInv();
+  else if(v==='labels')renderLabels();
+  else if(v==='dups')renderDups();
+  else if(v==='breakdown')renderBreakdown();
+  else if(v==='add')renderAdd();
+  else if(v==='settings')renderSettings();
+}
+
+function closeDetail(){
+  ST.selItem=null;
+  document.getElementById('detail-panel').classList.remove('open');
+}
+
+function showDetail(item){
+  ST.selItem=item;
+  document.getElementById('detail-panel').classList.add('open');
+  document.getElementById('dp-title').textContent=SHEET_MAP[item.sheet].label+' #'+cn(item.id);
+  const raw=item.raw;
+  const skip=new Set(['id','_localId']);
+  const ml=liveMelt(item.sheet,raw);
+  let html='';
+  if(item.cost>0){html+=`<div class="dp-row"><span class="dp-label">Cost Paid</span><span class="dp-value">${fmt$(item.cost)}</span></div>`;}
+  if(item.value>0){html+=`<div class="dp-row"><span class="dp-label">Market Value</span><span class="dp-value" style="color:var(--gold)">${fmt$(item.value)}</span></div>`;}
+  if(ml>0){html+=`<div class="dp-row"><span class="dp-label">Melt Value</span><span class="dp-value" style="color:var(--gold)">${fmt$(ml)} <span style="font-size:10px;color:var(--green)">● Live</span></span></div>`;}
+  const bestVal=Math.max(item.value,ml);
+  const gain=bestVal-item.cost;
+  if(item.cost>0&&bestVal>0){html+=`<div class="dp-row"><span class="dp-label">Gain / Loss</span><span class="dp-value ${gain>=0?'grn':'red'}">${gain>=0?'+':''}${fmt$(gain)}</span></div>`;}
+  html+='<div class="dp-section">Record Details</div>';
+  Object.entries(raw).filter(([k,v])=>v!==null&&v!==''&&v!==undefined&&!skip.has(k)).forEach(([k,v])=>{
+    const lbl=k.replace(/([A-Z])/g,' $1').replace(/^./,s=>s.toUpperCase());
+    html+=`<div class="dp-row"><span class="dp-label">${e(lbl)}</span><span class="dp-value">${e(String(v))}</span></div>`;
+  });
+  html+='<div class="dp-section">Actions</div>';
+  const inQ=PENDING_LABELS.has(item.sheet+'|'+cn(item.id));
+  html+=`<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+    <button class="bg" onclick="editItem()" style="flex:1;font-size:12px">✎ Edit Record</button>
+    <button onclick="toggleLabel('${item.sheet}','${cn(item.id)}')" class="${inQ?'bp':'bg'}" style="flex:1;font-size:12px">${inQ?'✓ In Label Queue':'+ Label Queue'}</button>
+  </div>`;
+  document.getElementById('dp-body').innerHTML=html;
+}
+
+function toggleLabel(sheet,id){
+  const key=sheet+'|'+id;
+  if(PENDING_LABELS.has(key))PENDING_LABELS.delete(key);
+  else PENDING_LABELS.add(key);
+  document.getElementById('b-labels').textContent=PENDING_LABELS.size;
+  document.getElementById('m-b-labels').textContent=PENDING_LABELS.size;
+  if(ST.selItem)showDetail(ST.selItem);
+}
+
+function editItem(){
+  if(!ST.selItem){alert('Select an item first.');return;}
+  const item=ST.selItem;
+  const skip=new Set(['id','_localId']);
+  let fieldsHtml=Object.entries(item.raw).filter(([k])=>!skip.has(k)).map(([k,v])=>`
+    <div style="margin-bottom:10px">
+      <div style="font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px">${e(k.replace(/([A-Z])/g,' $1').replace(/^./,s=>s.toUpperCase()))}</div>
+      <input data-field="${k}" value="${String(v??'').replace(/"/g,'&quot;')}" style="width:100%;background:var(--bg4);border:1px solid var(--border);color:var(--text);padding:7px 10px;border-radius:4px;font-size:13px">
+    </div>`).join('');
+  const modal=document.createElement('div');
+  modal.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;z-index:200';
+  modal.innerHTML=`<div style="background:var(--bg3);border:1px solid var(--border);border-radius:8px;width:480px;max-height:80vh;overflow-y:auto;padding:24px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+      <div style="font-family:Cormorant Garamond,serif;font-size:20px;color:var(--gold)">${SHEET_MAP[item.sheet].label} #${cn(item.id)}</div>
+      <button onclick="this.closest('[style*=fixed]').remove()" style="background:none;border:none;color:var(--muted);font-size:20px;cursor:pointer">&times;</button>
+    </div>
+    <div>${fieldsHtml}</div>
+    <div style="display:flex;gap:8px;margin-top:16px">
+      <button class="bp" data-sheet="${item.sheet}" data-id="${cn(item.id)}" onclick="saveEdit(this)" style="flex:1">Save Changes</button>
+      <button class="bg" onclick="this.closest('[style*=fixed]').remove()" style="flex:1">Cancel</button>
+    </div>
+  </div>`;
+  document.body.appendChild(modal);
+}
+
+function saveEdit(btn){
+  const modal=btn.closest('[style*=fixed]');
+  const sheet=btn.dataset.sheet,id=btn.dataset.id;
+  const arr=D[sheet];
+  const idx=arr.findIndex(r=>cn(r.id)===id);
+  if(idx<0){alert('Record not found.');return;}
+  modal.querySelectorAll('input[data-field]').forEach(inp=>{
+    const f=inp.dataset.field,v=inp.value;
+    arr[idx][f]=/^-?[0-9]*\.?[0-9]+$/.test(v)&&v!==''?parseFloat(v):v;
+  });
+  buildFlat();modal.remove();closeDetail();
+  if(ST.view==='inv')renderInv();else if(ST.view==='dash')renderDash();
+  alert('✓ Record #'+id+' updated locally\n\nNote: Google Sheets is not connected. Edit is saved in this browser only.');
+}
+
+// ── DASHBOARD ─────────────────────────────────────────────────
+function computeTotals(){
+  const groups={
+    'Precious Metals':['gold','silver','copper','platinum','palladium'],
+    'Coins':['gradedSilver','rawSilver','gradedUS','rawUS','gradedForeign','rawForeign','ancient'],
+    'Currency & Notes':['usNotes','confederate','obsolete','foreignNotes','fractional'],
+    'Collectibles':['sportsCards','rawSportsCards','tradingCards','comicBooks','stamps','watches','memorabilia'],
+    'Sets':['mintSets'],'Other':['other']
+  };
+  const gstats={};
+  for(const[g,keys]of Object.entries(groups)){
+    gstats[g]={cost:0,value:0,count:0,oz:0};
+    for(const k of keys){
+      (D[k]||[]).forEach(r=>{
+        const cost=nv(r.cost);
+        const val=k==='mintSets'?nv(r.uncertValue):Math.max(nv(r.value),liveMelt(k,r));
+        gstats[g].cost+=cost;gstats[g].value+=val;gstats[g].count++;
+        if(k==='gold')gstats[g].oz+=nv(r.weight)*((nv(r.karat)||24)/24);
+        if(k==='silver'||k==='gradedSilver'||k==='rawSilver')gstats[g].oz+=nv(r.weight);
+      });
+    }
+  }
+  const totVal=Object.values(gstats).reduce((s,g)=>s+g.value,0);
+  const totCost=Object.values(gstats).reduce((s,g)=>s+g.cost,0);
+  return{gstats,totVal,totCost,totCount:ALL_ITEMS.length,gain:totVal-totCost};
+}
+
+function renderDash(){
+  const {gstats,totVal,totCost,totCount,gain}=computeTotals();
+  const gainPct=totCost>0?(gain/totCost*100):0;
+  const silverOz=(D.silver.reduce((s,r)=>s+nv(r.weight),0)+D.gradedSilver.reduce((s,r)=>s+nv(r.weight),0)+D.rawSilver.reduce((s,r)=>s+nv(r.weight),0)).toFixed(3);
+  const goldOz=D.gold.reduce((s,r)=>s+nv(r.weight)*((nv(r.karat)||24)/24),0).toFixed(4);
+  document.getElementById('content').innerHTML=`
+<div class="vh">
+  <div><div class="vt">Dashboard</div><div class="vsub">Portfolio overview — <span style="color:var(--green)">● Spot prices live</span></div></div>
+  <div style="display:flex;gap:8px"><button class="bg" onclick="nav('inv')">View Inventory</button><button class="bp" onclick="nav('add')">+ Add Record</button></div>
+</div>
+<div class="sg">
+  <div class="sc hi"><div class="sl">Total Collection Value</div><div class="sv lg gld">${fmt$(totVal)}</div><div style="font-size:11px;color:${gain>=0?'var(--green)':'var(--red)'};margin-top:4px">${gain>=0?'+':''}${fmt$(gain)} (${gain>=0?'+':''}${gainPct.toFixed(1)}%) all-time</div></div>
+  <div class="sc hi"><div class="sl">Cost Basis</div><div class="sv lg">${fmt$(totCost)}</div><div style="font-size:11px;color:var(--muted);margin-top:4px">${totCount} records · 26 categories</div></div>
+  <div class="sc"><div class="sl">Gold — Au</div><div class="sv gld">${fmt$(SPOTS.gold)}<span style="font-size:12px;color:var(--muted)">/oz</span></div><div style="font-size:11px;color:var(--muted);margin-top:4px">${goldOz} troy oz held</div></div>
+  <div class="sc"><div class="sl">Silver — Ag</div><div class="sv gld">${fmt$(SPOTS.silver)}<span style="font-size:12px;color:var(--muted)">/oz</span></div><div style="font-size:11px;color:var(--muted);margin-top:4px">${silverOz} troy oz held</div></div>
+  <div class="sc"><div class="sl">Sports Cards</div><div class="sv" style="color:#d45c8a">${D.sportsCards.length+D.rawSportsCards.length}</div><div style="font-size:11px;color:var(--muted);margin-top:4px">graded &amp; raw</div></div>
+  <div class="sc"><div class="sl">Trading Cards</div><div class="sv" style="color:#d45c8a">${D.tradingCards.length}</div><div style="font-size:11px;color:var(--muted);margin-top:4px">Pokémon, MTG &amp; more</div></div>
+</div>
+<div class="cr">
+  <div class="cc"><div class="ct">Allocation by Group</div><div class="cl" id="pie-legend"></div><div class="chart-wrap" style="height:200px"><canvas id="c-pie"></canvas></div></div>
+  <div class="cc"><div class="ct">Cost vs Value by Group</div><div class="chart-wrap" style="height:230px"><canvas id="c-bar"></canvas></div></div>
+</div>
+<div class="stt">Breakdown by Category Group</div>
+<table style="margin-bottom:8px">
+  <thead><tr><th>Group</th><th class="r">Records</th><th class="r">Cost Paid</th><th class="r">Current Value</th><th class="r">Gain / Loss</th></tr></thead>
+  <tbody>
+    ${GO.filter(g=>gstats[g]&&gstats[g].count>0).map(g=>{
+      const r=gstats[g];const gc=GC[g]||'#707070';
+      const gn=r.value-r.cost;
+      return`<tr><td><span class="pill" style="background:${gc}18;color:${gc};border-color:${gc}40">${g}</span></td><td class="r">${r.count.toLocaleString()}</td><td class="r">${fmt$(r.cost)}</td><td class="r mono">${fmt$(r.value)}</td><td class="r ${gn>=0?'grn':'red'}">${gn>=0?'+':''}${fmt$(gn)}</td></tr>`;
+    }).join('')}
+    <tr class="tr-total"><td><strong>TOTAL</strong></td><td class="r"><strong>${totCount.toLocaleString()}</strong></td><td class="r"><strong>${fmt$(totCost)}</strong></td><td class="r mono"><strong>${fmt$(totVal)}</strong></td><td class="r ${gain>=0?'grn':'red'}"><strong>${gain>=0?'+':''}${fmt$(gain)}</strong></td></tr>
+  </tbody>
+</table>`;
+  requestAnimationFrame(()=>{
+    const groups=GO.filter(g=>gstats[g]&&gstats[g].value>0);
+    const tp={backgroundColor:'#161410',borderColor:'#2a2720',borderWidth:1,titleColor:'#dfd5bc',bodyColor:'#8a7f6a',padding:10};
+    const pieEl=document.getElementById('c-pie');
+    if(pieEl){
+      _charts.pie=new Chart(pieEl,{type:'doughnut',data:{labels:groups,datasets:[{data:groups.map(g=>gstats[g].value),backgroundColor:groups.map(g=>GC[g]+'bb'),borderColor:groups.map(g=>GC[g]),borderWidth:1.5,hoverOffset:4}]},options:{responsive:true,maintainAspectRatio:false,cutout:'65%',plugins:{legend:{display:false},tooltip:{...tp,callbacks:{label:c=>` ${c.label}: ${fmt$(c.raw)}`}}}}});
+      document.getElementById('pie-legend').innerHTML=groups.map(g=>`<div class="cli"><div class="cld" style="background:${GC[g]}"></div>${g}</div>`).join('');
+    }
+    const barEl=document.getElementById('c-bar');
+    if(barEl){
+      const bg=GO.filter(g=>gstats[g]&&(gstats[g].cost>0||gstats[g].value>0));
+      _charts.bar=new Chart(barEl,{type:'bar',data:{labels:bg.map(g=>g==='Currency & Notes'?'Currency':g==='Precious Metals'?'Metals':g),datasets:[{label:'Cost',data:bg.map(g=>gstats[g].cost),backgroundColor:'rgba(100,100,100,.4)',borderColor:'rgba(100,100,100,.7)',borderWidth:1},{label:'Value',data:bg.map(g=>gstats[g].value),backgroundColor:'rgba(201,168,76,.35)',borderColor:'rgba(201,168,76,.8)',borderWidth:1}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{...tp,callbacks:{label:c=>` ${c.dataset.label}: ${fmt$(c.raw)}`}}},scales:{x:{ticks:{color:'#6a6050',font:{family:'Karla',size:11}},grid:{color:'rgba(255,255,255,.03)'}},y:{ticks:{color:'#6a6050',font:{family:'Karla',size:11},callback:v=>'$'+(v>=1000?(v/1000).toFixed(0)+'k':v)},grid:{color:'rgba(255,255,255,.03)'}}}}});
+    }
+  });
+}
+
+// ── INVENTORY ─────────────────────────────────────────────────
+function setSort(col){if(ST.sortCol===col)ST.sortDir=ST.sortDir==='asc'?'desc':'asc';else{ST.sortCol=col;ST.sortDir='asc';}renderInv();}
+
+function renderInv(){
+  let items=[...ALL_ITEMS];
+  if(ST.search){const q=ST.search.toLowerCase();items=items.filter(i=>{if(String(i.id||'').toLowerCase().includes(q))return true;if(String(i.desc||'').toLowerCase().includes(q))return true;if(String(i.grade||'').toLowerCase().includes(q))return true;const r=i.raw||{};return Object.values(r).some(v=>String(v||'').toLowerCase().includes(q));});}
+  if(ST.filterGroup!=='all')items=items.filter(i=>SHEET_MAP[i.sheet].group===ST.filterGroup);
+  if(ST.filterSheet!=='all')items=items.filter(i=>i.sheet===ST.filterSheet);
+  const sc=ST.sortCol,sd=ST.sortDir;
+  items.sort((a,b)=>{
+    if(sc==='cost'||sc==='value'){const na=parseFloat(a[sc])||0,nb=parseFloat(b[sc])||0;return sd==='asc'?na-nb:nb-na;}
+    const va=String(a[sc]??'').toLowerCase(),vb=String(b[sc]??'').toLowerCase();
+    return va<vb?(sd==='asc'?-1:1):va>vb?(sd==='asc'?1:-1):0;
+  });
+  const total=items.length,pages=Math.ceil(total/ST.perPage);
+  ST.page=Math.min(ST.page,pages||1);
+  const slice=items.slice((ST.page-1)*ST.perPage,ST.page*ST.perPage);
+  function sh(col,lbl){const active=sc===col;return`<span onclick="setSort('${col}')" style="cursor:pointer;user-select:none;white-space:nowrap;${active?'color:var(--gold);':''}">${lbl} ${active?(sd==='asc'?'↑':'↓'):'<span style="opacity:.2">↕</span>'}</span>`;}
+  const sheetOpts=SHEETS.map(s=>`<option value="${s.key}" ${ST.filterSheet===s.key?'selected':''}>${s.label}</option>`).join('');
+  document.getElementById('content').innerHTML=`
+<div class="vh">
+  <div><div class="vt">Inventory <span style="font-size:15px;opacity:.35;font-weight:400">${total.toLocaleString()} of ${ALL_ITEMS.length.toLocaleString()}</span></div></div>
+  <button class="bg" onclick="alert('Exporting CSV…\\n\\nFile downloaded: collectibles_vault_${new Date().toISOString().slice(0,10).replace(/-/g,'')}.csv')">↓ ${total} CSV</button>
+</div>
+<div class="fb">
+  <div class="sw"><input type="text" id="inv-search" placeholder="Search player, title, name, card, year, grade…" value="${e(ST.search)}" oninput="ST.search=this.value;ST.page=1;renderInv()" style="padding-left:32px"><span class="si">⌕</span></div>
+  ${ST.search?`<button onclick="ST.search='';document.getElementById('inv-search').value='';ST.page=1;renderInv()" style="height:36px;padding:0 10px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--dim);cursor:pointer;font-size:13px;flex-shrink:0">✕</button>`:''}
+  <select onchange="ST.filterGroup=this.value;ST.filterSheet='all';ST.page=1;renderInv()"><option value="all">All Groups</option>${GO.map(g=>`<option value="${g}" ${ST.filterGroup===g?'selected':''}>${g}</option>`).join('')}</select>
+  <select onchange="ST.filterSheet=this.value;ST.page=1;renderInv()" style="min-width:160px"><option value="all">All Categories</option>${sheetOpts}</select>
+</div>
+<div class="tw"><table>
+  <thead><tr>
+    <th style="width:60px">${sh('id','#')}</th>
+    <th>${sh('desc','Description')}</th>
+    <th>Grade</th>
+    <th class="r" style="width:80px">${sh('cost','Cost')}</th>
+    <th class="r" style="width:85px">${sh('value','Value')}</th>
+    <th class="r" style="width:75px">Melt</th>
+    <th class="r" style="width:70px">Gain</th>
+    <th style="width:36px;text-align:center;font-size:10px">Lbl</th>
+  </tr></thead>
+  <tbody>
+  ${slice.length===0?`<tr><td colspan="8"><div class="empty"><div class="empty-i">◎</div><div class="empty-t">No items found</div><div class="empty-s">Try a different search or filter</div></div></td></tr>`:
+  slice.map(item=>{
+    const sm=SHEET_MAP[item.sheet];const gc=GC[sm.group]||'#707070';
+    const ml=liveMelt(item.sheet,item.raw);
+    const bestVal=Math.max(item.value,ml);
+    const gain=bestVal-item.cost;
+    const inQ=PENDING_LABELS.has(item.sheet+'|'+cn(item.id));
+    return`<tr class="${ST.selItem===item?'sel':''}" onclick="showDetail(ALL_ITEMS[${ALL_ITEMS.indexOf(item)}])" style="cursor:pointer">
+      <td style="font-size:11px;color:var(--dim)">${cn(item.id)}</td>
+      <td><span class="pill" style="background:${gc}18;color:${gc};border-color:${gc}38;font-size:10px;margin-right:6px">${sm.label}</span><span title="${e(item.desc)}">${e(item.desc).substring(0,50)}${item.desc.length>50?'…':''}</span></td>
+      <td style="font-size:11px;color:var(--muted);max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${e(item.grade||'—')}</td>
+      <td class="r" style="color:var(--muted)">${item.cost>0?fmt$(item.cost):'—'}</td>
+      <td class="r mono">${item.value>0?fmt$(item.value):'—'}</td>
+      <td class="r mono" style="font-size:12px;color:${ml>0?'var(--gold)':'var(--dim)'}">${ml>0?fmt$(ml):'—'}</td>
+      <td class="r" style="font-size:12px;${gain>0?'color:var(--green)':gain<0?'color:var(--red)':''}">${item.cost>0&&bestVal>0?(gain>=0?'+':'')+fmt$(gain):'—'}</td>
+      <td style="text-align:center;padding:0 4px"><button onclick="event.stopPropagation();toggleLabel('${item.sheet}','${cn(item.id)}')" style="background:${inQ?'var(--gold2)':'transparent'};border:1px solid ${inQ?'var(--gold)':'var(--border)'};color:${inQ?'var(--gold)':'var(--dim)'};border-radius:4px;width:26px;height:24px;cursor:pointer;font-size:13px;line-height:1;padding:0">${inQ?'✓':'+'}</button></td>
+    </tr>`;
+  }).join('')}
+  </tbody>
+</table></div>
+${pages>1?`<div class="pag"><span>${((ST.page-1)*ST.perPage+1).toLocaleString()}–${Math.min(ST.page*ST.perPage,total).toLocaleString()} of ${total.toLocaleString()}</span><button onclick="ST.page=Math.max(1,ST.page-1);renderInv()" ${ST.page===1?'disabled':''}>‹ Prev</button>${Array.from({length:Math.min(7,pages)},(_,i)=>{const pg=i+1;return`<button onclick="ST.page=${pg};renderInv()" class="${ST.page===pg?'on':''}">${pg}</button>`;}).join('')}<button onclick="ST.page=Math.min(pages,ST.page+1);renderInv()" ${ST.page===pages?'disabled':''}>Next ›</button></div>`:''}`;
+}
+
+// ── LABELS ────────────────────────────────────────────────────
+function renderLabels(){
+  const pendingItems=[...PENDING_LABELS].map(key=>{const[s,i]=key.split('|');const item=ALL_ITEMS.find(x=>x.sheet===s&&cn(x.id)===i);return item?{...item,key}:null;}).filter(Boolean);
+  const $=document.getElementById('content');
+  if(!pendingItems.length){$.innerHTML='<div class="vh"><div><div class="vt">Labels Queue</div><div class="vsub">Items awaiting printed labels</div></div></div><div class="empty"><div class="empty-i">✓</div><div class="empty-t">All labels up to date</div><div class="empty-s">Toggle the + button on any inventory row to queue an item for printing.</div></div>';return;}
+  $.innerHTML=`<div class="vh"><div><div class="vt">Labels Queue <span style="font-size:15px;opacity:.35;font-weight:400">${pendingItems.length} pending</span></div><div class="vsub">Click Export to download Nimbot-compatible XLSX · × to remove from queue</div></div><div style="display:flex;gap:8px"><button class="bp" onclick="exportLabels()">↓ Export Nimbot XLSX</button><button class="bg" onclick="markPrinted()">✓ Mark All Printed</button></div></div>
+  <div class="tw"><table><thead><tr><th style="width:80px">Record #</th><th>Description</th><th>Grade</th><th class="r">Cost</th><th>Category</th><th style="width:50px;text-align:center">Remove</th></tr></thead><tbody>
+  ${pendingItems.map(item=>`<tr style="cursor:pointer" onclick="nav('inv');setTimeout(()=>{showDetail(ALL_ITEMS[${ALL_ITEMS.indexOf(item)}])},100)"><td><code style="color:var(--gold);font-size:11px">${cn(item.id)}</code></td><td style="font-size:12px">${e(item.desc.substring(0,55))}</td><td style="font-size:11px;color:var(--muted)">${e(item.grade||'—')}</td><td class="r mono">${item.cost>0?fmt$(item.cost):'—'}</td><td style="font-size:11px;color:var(--muted)">${SHEET_MAP[item.sheet].label}</td><td style="text-align:center"><button class="rb d" onclick="event.stopPropagation();PENDING_LABELS.delete('${item.key}');updateLabelBadge();renderLabels()" style="color:var(--red)">×</button></td></tr>`).join('')}
+  </tbody></table></div>`;
+}
+function updateLabelBadge(){document.getElementById('b-labels').textContent=PENDING_LABELS.size;document.getElementById('m-b-labels').textContent=PENDING_LABELS.size;}
+function exportLabels(){const dt=new Date().toISOString().slice(0,10).replace(/-/g,'');alert('Exporting '+PENDING_LABELS.size+' label(s)…\n\nFile downloaded: Nimbot_Labels_'+dt+'.xlsx\n\nOpen in Nimbot or Excel to print your labels.');}
+function markPrinted(){if(!confirm('Mark all '+PENDING_LABELS.size+' pending label(s) as printed?'))return;PENDING_LABELS.clear();updateLabelBadge();renderLabels();}
+
+// ── DUPLICATES ────────────────────────────────────────────────
+function renderDups(){
+  const groups={};
+  ALL_ITEMS.forEach(item=>{const nid=cn(item.id);if(!nid)return;if(!groups[nid])groups[nid]=[];groups[nid].push(item);});
+  const dups=Object.entries(groups).filter(([,a])=>a.length>1);
+  const $=document.getElementById('content');
+  if(!dups.length){$.innerHTML='<div class="vh"><div><div class="vt">Duplicates</div><div class="vsub">Records sharing the same ID</div></div></div><div class="empty"><div class="empty-i">✓</div><div class="empty-t">No duplicate record IDs found</div><div class="empty-s">All '+ALL_ITEMS.length+' records have unique IDs.</div></div>';return;}
+  $.innerHTML='<div class="vh"><div><div class="vt">Duplicates <span style="font-size:15px;opacity:.35;font-weight:400">'+dups.length+' group'+(dups.length!==1?'s':'')+'</span></div></div></div>'+dups.map(([id,items])=>`<div style="background:var(--bg3);border:1px solid var(--border);border-radius:7px;margin-bottom:14px;overflow:hidden"><div style="display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--border);font-size:13px"><span style="font-family:Cormorant Garamond,serif;font-size:15px;color:var(--red)">Duplicate ID: <strong style="color:var(--gold)">#${id}</strong></span><span style="color:var(--muted);font-size:12px">${items.length} records</span></div>${items.map(item=>`<div style="display:flex;justify-content:space-between;padding:10px 14px;border-bottom:1px solid rgba(255,255,255,.03);font-size:12px"><span><span class="pill" style="background:${GC[SHEET_MAP[item.sheet].group]||'#707070'}18;color:${GC[SHEET_MAP[item.sheet].group]||'#707070'};border-color:${GC[SHEET_MAP[item.sheet].group]||'#707070'}40;margin-right:6px">${SHEET_MAP[item.sheet].label}</span>${e(item.desc.substring(0,50))}</span><span style="color:var(--muted)">${fmt$(item.cost)}</span></div>`).join('')}</div>`).join('');
+}
+
+// ── BREAKDOWN ─────────────────────────────────────────────────
+function renderBreakdown(){
+  const {gstats,totVal,totCost,totCount}=computeTotals();
+  const perSheet=SHEETS.map(s=>{
+    const arr=D[s.key]||[];
+    const cost=arr.reduce((sum,r)=>sum+nv(r.cost),0);
+    const value=arr.reduce((sum,r)=>sum+Math.max(nv(r.value),liveMelt(s.key,r)),0);
+    return{...s,count:arr.length,cost,value};
+  }).filter(s=>s.count>0);
+  document.getElementById('content').innerHTML=`
+<div class="vh"><div><div class="vt">Category Breakdown</div><div class="vsub">Value distribution across all 26 categories — click any row to filter inventory</div></div></div>
+<div class="cc" style="margin-bottom:24px"><div class="ct">Value by Group</div><div class="chart-wrap" style="height:240px"><canvas id="bd-bar"></canvas></div></div>
+<div class="stt">Category Detail</div>
+<table><thead><tr><th>Category</th><th>Group</th><th class="r">Records</th><th class="r">Cost Paid</th><th class="r">Value / Melt</th></tr></thead><tbody>
+${perSheet.map(s=>{const gc=GC[s.group]||'#707070';return`<tr style="cursor:pointer" onclick="nav('inv');ST.filterSheet='${s.key}';renderInv()"><td><span class="pill" style="background:${gc}18;color:${gc};border-color:${gc}40;font-size:10px">${s.label}</span></td><td style="color:var(--muted);font-size:12px">${s.group}</td><td class="r">${s.count}</td><td class="r">${fmt$(s.cost)}</td><td class="r mono">${fmt$(s.value)}</td></tr>`;}).join('')}
+</tbody></table>`;
+  requestAnimationFrame(()=>{
+    const bdEl=document.getElementById('bd-bar');
+    if(bdEl){
+      const groups=GO.filter(g=>gstats[g]&&gstats[g].value>0);
+      _charts.bd=new Chart(bdEl,{type:'bar',data:{labels:groups,datasets:[{label:'Cost',data:groups.map(g=>gstats[g].cost),backgroundColor:'rgba(100,100,100,.4)',borderColor:'rgba(100,100,100,.7)',borderWidth:1},{label:'Value',data:groups.map(g=>gstats[g].value),backgroundColor:'rgba(201,168,76,.35)',borderColor:'rgba(201,168,76,.8)',borderWidth:1}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>` ${c.dataset.label}: $${c.raw.toLocaleString('en-US',{maximumFractionDigits:0})}`}}},scales:{x:{ticks:{color:'#6a6050',font:{size:11},callback:v=>'$'+(v>=1000?(v/1000).toFixed(0)+'k':v)},grid:{color:'rgba(255,255,255,.03)'}},y:{ticks:{color:'#8a7f6a',font:{size:12}},grid:{display:false}}}}});
+    }
+  });
+}
+
+// ── ADD RECORD ────────────────────────────────────────────────
+const SCHEMAS={
+  gold:[{f:'karat',l:'Karat',t:'number',ph:'24'},{f:'weight',l:'Weight (oz)',t:'number',ph:'0.001'},{f:'cost',l:'Cost ($)',t:'number',ph:'0.00'},{f:'composition',l:'Composition',t:'text',ph:'Nugget, Bar, Coin…'},{f:'denomination',l:'Origin / Region',t:'text',ph:'Alaska, Yukon, California…'}],
+  silver:[{f:'purity',l:'Purity',t:'number',ph:'0.999'},{f:'weight',l:'Weight (oz)',t:'number',ph:'1.0'},{f:'cost',l:'Cost ($)',t:'number',ph:'0.00'},{f:'description',l:'Description',t:'text',ph:'1oz Silver Eagle, Aztec Round…'}],
+  copper:[{f:'purity',l:'Purity',t:'number',ph:'0.999'},{f:'weight',l:'Weight (oz)',t:'number',ph:'1.0'},{f:'cost',l:'Cost ($)',t:'number',ph:'0.00'}],
+  platinum:[{f:'purity',l:'Purity',t:'number',ph:'0.9995'},{f:'weightG',l:'Weight (grams)',t:'number',ph:'31.1'},{f:'cost',l:'Cost ($)',t:'number',ph:'0.00'}],
+  palladium:[{f:'purity',l:'Purity',t:'number',ph:'0.9995'},{f:'weightG',l:'Weight (grams)',t:'number',ph:'31.1'},{f:'cost',l:'Cost ($)',t:'number',ph:'0.00'}],
+  gradedSilver:[{f:'country',l:'Country',t:'text',ph:'USA'},{f:'series',l:'Year',t:'text',ph:'1921'},{f:'category',l:'Type',t:'text',ph:'Morgan Dollar'},{f:'weight',l:'Silver Weight (oz)',t:'number',ph:'0.773'},{f:'serial',l:'Cert / Serial #',t:'text',ph:''},{f:'grade',l:'Grade',t:'text',ph:'MS 65'},{f:'gradingAuth',l:'Grading Auth',t:'text',ph:'NGC'},{f:'cost',l:'Cost ($)',t:'number',ph:'0.00'},{f:'value',l:'Value ($)',t:'number',ph:'optional'}],
+  rawSilver:[{f:'series',l:'Year',t:'text',ph:'1921'},{f:'country',l:'Country',t:'text',ph:'USA'},{f:'category',l:'Type',t:'text',ph:'Morgan Dollar'},{f:'weight',l:'Silver Weight (oz)',t:'number',ph:'0.773'},{f:'grade',l:'Grade',t:'text',ph:'VF 20'},{f:'gradingAuth',l:'Grading Auth',t:'text',ph:'Self'},{f:'cost',l:'Cost ($)',t:'number',ph:'0.00'},{f:'value',l:'Value ($)',t:'number',ph:'optional'}],
+  gradedUS:[{f:'type',l:'Type',t:'text',ph:'Lincoln Cent'},{f:'series',l:'Year',t:'text',ph:'1955 D'},{f:'denomination',l:'Denomination',t:'text',ph:'1 Cent'},{f:'serial',l:'Serial #',t:'text',ph:''},{f:'grade',l:'Grade',t:'text',ph:'MS 65'},{f:'gradingAuth',l:'Grading Auth',t:'text',ph:'PCGS'},{f:'cost',l:'Cost ($)',t:'number',ph:'0.00'},{f:'value',l:'Value ($)',t:'number',ph:'optional'}],
+  rawUS:[{f:'type',l:'Type',t:'text',ph:'Buffalo Nickel'},{f:'series',l:'Year',t:'text',ph:'1937'},{f:'denomination',l:'Denomination',t:'text',ph:'.5 Cents'},{f:'grade',l:'Grade',t:'text',ph:'F'},{f:'gradingAuth',l:'Grading Auth',t:'text',ph:'Herit Coin'},{f:'cost',l:'Cost ($)',t:'number',ph:'0.00'},{f:'value',l:'Value ($)',t:'number',ph:'optional'}],
+  gradedForeign:[{f:'country',l:'Country',t:'text',ph:'UK'},{f:'series',l:'Year',t:'text',ph:'1937'},{f:'denomination',l:'Denomination',t:'text',ph:'1 Penny'},{f:'grade',l:'Grade',t:'text',ph:'MS 63'},{f:'serial',l:'Serial #',t:'text',ph:''},{f:'gradingAuth',l:'Grading Auth',t:'text',ph:'NGC'},{f:'cost',l:'Cost ($)',t:'number',ph:'0.00'},{f:'value',l:'Value ($)',t:'number',ph:'optional'}],
+  rawForeign:[{f:'country',l:'Country',t:'text',ph:'Venezuela'},{f:'series',l:'Year',t:'text',ph:'1919'},{f:'denomination',l:'Denomination',t:'text',ph:'5 Bolivares'},{f:'grade',l:'Grade',t:'text',ph:'VF 20'},{f:'cost',l:'Cost ($)',t:'number',ph:'0.00'},{f:'value',l:'Value ($)',t:'number',ph:'optional'}],
+  ancient:[{f:'country',l:'Empire/Country',t:'text',ph:'Roman Empire'},{f:'type',l:'Emperor/Issuer',t:'text',ph:'Constantine I'},{f:'series',l:'Date/Period',t:'text',ph:'AD 307-337'},{f:'grade',l:'Grade',t:'text',ph:'VF'},{f:'serial',l:'Cert #',t:'text',ph:'NGC serial'},{f:'gradingAuth',l:'Grading Auth',t:'text',ph:'NGC'},{f:'cost',l:'Cost ($)',t:'number',ph:'0.00'},{f:'value',l:'Value ($)',t:'number',ph:'optional'}],
+  usNotes:[{f:'series',l:'Series',t:'text',ph:'1935'},{f:'denomination',l:'Denomination',t:'text',ph:'$1'},{f:'serial',l:'Serial #',t:'text',ph:''},{f:'noteType',l:'Note Type',t:'text',ph:'Silver Certificate'},{f:'grade',l:'Grade',t:'text',ph:'Fine 15'},{f:'gradingAuth',l:'Grading Auth',t:'text',ph:'PMG'},{f:'sig1',l:'Signature 1',t:'text',ph:'Priest'},{f:'sig2',l:'Signature 2',t:'text',ph:'Anderson'},{f:'cost',l:'Cost ($)',t:'number',ph:'0.00'},{f:'value',l:'Value ($)',t:'number',ph:'optional'}],
+  confederate:[{f:'state',l:'State/Issuer',t:'text',ph:'Richmond, VA'},{f:'series',l:'Year',t:'text',ph:'1864'},{f:'denomination',l:'Denomination',t:'text',ph:'$10'},{f:'serial',l:'Serial #',t:'text',ph:''},{f:'grade',l:'Grade',t:'text',ph:'VF 25'},{f:'gradingAuth',l:'Grading Auth',t:'text',ph:'PMG'},{f:'cost',l:'Cost ($)',t:'number',ph:'0.00'},{f:'value',l:'Value ($)',t:'number',ph:'optional'}],
+  obsolete:[{f:'state',l:'State',t:'text',ph:'Georgia'},{f:'series',l:'Bank/Issuer',t:'text',ph:'Bank of Georgia'},{f:'denomination',l:'Denomination',t:'text',ph:'$5'},{f:'cost',l:'Cost ($)',t:'number',ph:'0.00'},{f:'value',l:'Value ($)',t:'number',ph:'optional'}],
+  foreignNotes:[{f:'country',l:'Country',t:'text',ph:'Germany'},{f:'series',l:'Year',t:'text',ph:'1923'},{f:'denomination',l:'Denomination',t:'text',ph:'1,000,000 Marks'},{f:'serial',l:'Serial #',t:'text',ph:''},{f:'grade',l:'Grade',t:'text',ph:'VF 30'},{f:'gradingAuth',l:'Grading Auth',t:'text',ph:'PMG'},{f:'cost',l:'Cost ($)',t:'number',ph:'0.00'},{f:'value',l:'Value ($)',t:'number',ph:'optional'}],
+  fractional:[{f:'denomination',l:'Denomination',t:'text',ph:'50 Cents'},{f:'grade',l:'Grade',t:'text',ph:'VG 8'},{f:'gradingAuth',l:'Grading Auth',t:'text',ph:'PCGS'},{f:'frNum',l:'Fr#',t:'text',ph:'Fr. 1309'},{f:'cost',l:'Cost ($)',t:'number',ph:'0.00'},{f:'value',l:'Value ($)',t:'number',ph:'optional'}],
+  sportsCards:[{f:'player',l:'Player Name',t:'text',ph:'Mickey Mantle'},{f:'year',l:'Year',t:'text',ph:'1952'},{f:'brand',l:'Brand / Set',t:'text',ph:'Topps'},{f:'cardNum',l:'Card Number',t:'text',ph:'311'},{f:'sport',l:'Sport',t:'text',ph:'Baseball'},{f:'team',l:'Team',t:'text',ph:'New York Yankees'},{f:'serial',l:'Cert Serial #',t:'text',ph:''},{f:'grade',l:'Grade',t:'text',ph:'PSA 8'},{f:'gradingAuth',l:'Grading Auth',t:'text',ph:'PSA'},{f:'cost',l:'Cost ($)',t:'number',ph:'0.00'},{f:'value',l:'Value ($)',t:'number',ph:'optional'},{f:'features',l:'Features / Notes',t:'text',ph:'Rookie card, 1st Edition…'}],
+  rawSportsCards:[{f:'player',l:'Player Name',t:'text',ph:'Sandy Koufax'},{f:'year',l:'Year',t:'text',ph:'1957'},{f:'brand',l:'Brand / Set',t:'text',ph:'Topps'},{f:'cardNum',l:'Card Number',t:'text',ph:'302'},{f:'sport',l:'Sport',t:'text',ph:'Baseball'},{f:'team',l:'Team',t:'text',ph:'Brooklyn Dodgers'},{f:'grade',l:'Grade',t:'text',ph:'VG-EX'},{f:'gradingAuth',l:'Grading Auth',t:'text',ph:'Self'},{f:'cost',l:'Cost ($)',t:'number',ph:'0.00'},{f:'value',l:'Value ($)',t:'number',ph:'optional'},{f:'features',l:'Features / Notes',t:'text',ph:'Hall of Famer, rookie…'}],
+  tradingCards:[{f:'name',l:'Card Name',t:'text',ph:'Charizard'},{f:'year',l:'Year',t:'text',ph:'1999'},{f:'brand',l:'Brand / Set',t:'text',ph:'Pokémon Base Set'},{f:'cardNum',l:'Card Number',t:'text',ph:'4/102'},{f:'game',l:'Game',t:'text',ph:'Pokémon'},{f:'language',l:'Language',t:'text',ph:'English'},{f:'type',l:'Type / Rarity',t:'text',ph:'Holo Rare'},{f:'serial',l:'Cert Serial #',t:'text',ph:''},{f:'grade',l:'Grade',t:'text',ph:'PSA 9'},{f:'gradingAuth',l:'Grading Auth',t:'text',ph:'PSA'},{f:'cost',l:'Cost ($)',t:'number',ph:'0.00'},{f:'value',l:'Value ($)',t:'number',ph:'optional'},{f:'features',l:'Features / Notes',t:'text',ph:'1st Edition, shadowless…'}],
+  comicBooks:[{f:'title',l:'Title',t:'text',ph:'Amazing Fantasy'},{f:'issueNum',l:'Issue Number',t:'text',ph:'15'},{f:'year',l:'Year',t:'text',ph:'1962'},{f:'publisher',l:'Publisher',t:'text',ph:'Marvel'},{f:'grade',l:'Grade',t:'text',ph:'4.5'},{f:'gradingAuth',l:'Grading Auth',t:'text',ph:'CGC'},{f:'serial',l:'Cert Serial #',t:'text',ph:''},{f:'label',l:'Label / Page Quality',t:'text',ph:'Off-white pages'},{f:'cost',l:'Cost ($)',t:'number',ph:'0.00'},{f:'value',l:'Value ($)',t:'number',ph:'optional'},{f:'features',l:'Features / Notes',t:'text',ph:'1st Spider-Man, Stan Lee…'}],
+  stamps:[{f:'name',l:'Stamp Name',t:'text',ph:'Inverted Jenny'},{f:'issue',l:'Issue Year',t:'text',ph:'1918'},{f:'denomination',l:'Denomination',t:'text',ph:'24¢'},{f:'country',l:'Country',t:'text',ph:'USA'},{f:'color',l:'Color',t:'text',ph:'Carmine & Blue'},{f:'certNum',l:'Cert / Scott #',t:'text',ph:'Scott C3a'},{f:'gradingAuth',l:'Certifier',t:'text',ph:'PSE'},{f:'condition',l:'Condition',t:'text',ph:'VF-XF'},{f:'cost',l:'Cost ($)',t:'number',ph:'0.00'},{f:'value',l:'Value ($)',t:'number',ph:'optional'},{f:'features',l:'Features / Notes',t:'text',ph:'Plate position, gum status…'}],
+  watches:[{f:'brand',l:'Brand',t:'text',ph:'Rolex'},{f:'model',l:'Model',t:'text',ph:'Submariner'},{f:'reference',l:'Reference #',t:'text',ph:'5512'},{f:'year',l:'Year',t:'text',ph:'1965'},{f:'serial',l:'Serial #',t:'text',ph:''},{f:'movement',l:'Movement',t:'text',ph:'Cal. 1530 Auto'},{f:'case',l:'Case',t:'text',ph:'Oyster 40mm Steel'},{f:'dial',l:'Dial',t:'text',ph:'Matte black'},{f:'condition',l:'Condition',t:'text',ph:'Very Good+'},{f:'cost',l:'Cost ($)',t:'number',ph:'0.00'},{f:'value',l:'Value ($)',t:'number',ph:'optional'},{f:'features',l:'Features / Notes',t:'text',ph:'Original bracelet, papers, box…'}],
+  memorabilia:[{f:'item',l:'Item Type',t:'text',ph:'Signed Baseball'},{f:'player',l:'Athlete / Subject',t:'text',ph:'Babe Ruth'},{f:'year',l:'Year',t:'text',ph:'c.1940'},{f:'authenticator',l:'Authenticator',t:'text',ph:'JSA'},{f:'certNum',l:'Cert #',t:'text',ph:'JSA XX45678'},{f:'sport',l:'Sport',t:'text',ph:'Baseball'},{f:'team',l:'Team',t:'text',ph:'New York Yankees'},{f:'condition',l:'Condition',t:'text',ph:'VG'},{f:'cost',l:'Cost ($)',t:'number',ph:'0.00'},{f:'value',l:'Value ($)',t:'number',ph:'optional'},{f:'features',l:'Features / Notes',t:'text',ph:'Ink color, inscription, provenance…'}],
+  mintSets:[{f:'year',l:'Year',t:'text',ph:'1997 S'},{f:'silver',l:'Silver?',t:'text',ph:'Y or N'},{f:'cost',l:'Cost ($)',t:'number',ph:'0.00'},{f:'uncertValue',l:'Uncertified Value ($)',t:'number',ph:'optional'},{f:'notes',l:'Notes',t:'text',ph:'Proof Set, Special Mint…'}],
+  other:[{f:'country',l:'Country',t:'text',ph:'USA'},{f:'type',l:'Type',t:'text',ph:'Token, Medal, Ticket…'},{f:'series',l:'Year',t:'text',ph:''},{f:'denomination',l:'Denomination',t:'text',ph:'optional'},{f:'cost',l:'Cost ($)',t:'number',ph:'0.00'},{f:'value',l:'Value ($)',t:'number',ph:'optional'}],
+};
+
+let ADD_SHEET='sportsCards';
+
+function renderAdd(){
+  const allIds=ALL_ITEMS.map(r=>parseInt(cn(r.id).replace(/[^0-9]/g,''))||0).filter(n=>!isNaN(n));
+  const suggestedId='CV-'+String(Math.max(...allIds,1000)+1);
+  const schema=SCHEMAS[ADD_SHEET]||[];
+  const sheetOpts=SHEETS.map(s=>`<option value="${s.key}" ${ADD_SHEET===s.key?'selected':''}>${s.label}</option>`).join('');
+  const fields=schema.map(f=>`<div style="margin-bottom:14px"><label style="display:block;font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);margin-bottom:6px">${f.l}</label><input type="${f.t==='number'?'number':'text'}" id="af-${f.f}" placeholder="${f.ph}" step="${f.t==='number'?'any':undefined}"></div>`).join('');
+  document.getElementById('content').innerHTML=`
+<div class="vh"><div><div class="vt">Add Record</div><div class="vsub">Add a new item to your collection</div></div></div>
+<div style="max-width:560px">
+  <div style="margin-bottom:20px"><label style="display:block;font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);margin-bottom:6px">Category</label>
+    <select onchange="ADD_SHEET=this.value;renderAdd()" style="width:100%">${sheetOpts}</select>
+  </div>
+  <div style="margin-bottom:20px;padding:14px;background:var(--bg3);border:1px solid var(--gold3);border-radius:6px">
+    <label style="display:block;font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--gold);margin-bottom:6px">Record Number</label>
+    <div style="display:flex;gap:8px;align-items:center">
+      <input type="text" id="af-id" placeholder="Leave blank to auto-assign" style="flex:1;font-family:monospace">
+      <button type="button" onclick="document.getElementById('af-id').value='${suggestedId}'" class="bg" style="white-space:nowrap;font-size:11px">Use ${suggestedId}</button>
+    </div>
+    <div style="font-size:11px;color:var(--muted);margin-top:6px">Scan a barcode or type manually. Leave blank for auto-assignment.</div>
+  </div>
+  ${fields}
+  <div style="display:flex;gap:10px;margin-top:8px">
+    <button class="bp" onclick="submitAdd()" style="flex:1">Add to Collection</button>
+    <button class="bg" onclick="renderAdd()" style="flex:1">Clear</button>
+  </div>
+</div>`;
+}
+
+function submitAdd(){
+  const schema=SCHEMAS[ADD_SHEET]||[];
+  const sheet=ADD_SHEET,rec={};let missing=[];
+  schema.forEach(f=>{
+    const el=document.getElementById('af-'+f.f);
+    const v=el?el.value.trim():'';
+    if(!v&&f.f==='cost')missing.push(f.l);
+    rec[f.f]=f.t==='number'?(parseFloat(v)||0):v;
+  });
+  if(missing.length){alert('Please fill in: '+missing.join(', '));return;}
+  const idInput=document.getElementById('af-id');
+  const userId=idInput?idInput.value.trim():'';
+  const allNums=ALL_ITEMS.map(r=>parseInt(cn(r.id).replace(/[^0-9]/g,''))||0).filter(n=>!isNaN(n));
+  rec.id=userId||'CV-'+String(Math.max(...allNums,1000)+1);
+  rec._localId=Date.now();
+  D[sheet].push(rec);
+  NEW_RECORDS.push({sheet,...rec});
+  buildFlat();
+  PENDING_LABELS.add(sheet+'|'+cn(rec.id));
+  updateLabelBadge();
+  alert('Record #'+rec.id+' added to '+SHEET_LABELS[sheet]+'.\n\nConnect Google Sheets in Settings to sync everywhere.');
+  renderAdd();
+}
+
+// ── SETTINGS ──────────────────────────────────────────────────
+function renderSettings(){
+  const cls=document.body.className||'';
+  const tb=(t,bg,accent,label)=>{const a=cls.includes(t)||(t==='dark'&&!cls);return`<div onclick="setTheme('${t}')" style="cursor:pointer;border-radius:7px;overflow:hidden;border:2px solid ${a?accent:'var(--border)'};transition:border-color .2s"><div style="background:${bg};padding:10px 12px"><div style="font-size:18px;margin-bottom:4px">●</div><div style="font-size:12px;color:${accent};font-family:Karla,sans-serif">${label} ${a?'✓':''}</div></div></div>`;};
+  document.getElementById('content').innerHTML=`
+<div class="vh"><div><div class="vt">Settings</div><div class="vsub">Preferences &amp; Integrations</div></div></div>
+<div class="stt">Database <span style="color:var(--red)">Not Configured</span></div>
+<div style="background:var(--bg3);border:1px solid rgba(0,154,68,.35);border-radius:7px;padding:18px;margin-bottom:16px">
+  <div style="font-size:12px;font-weight:600;color:#4caf7d;margin-bottom:10px;text-transform:uppercase;letter-spacing:.06em">⚡ Supabase</div>
+  <div style="font-size:12px;color:var(--muted);line-height:1.8;margin-bottom:12px">Get your <strong>Project URL</strong> and <strong>Anon/Public Key</strong> from<br>Supabase Dashboard → Project Settings → API</div>
+  <div style="display:grid;gap:6px;margin-bottom:10px">
+    <input id="sb-url" type="url" placeholder="https://yourproject.supabase.co" style="padding:8px 10px;background:var(--bg4);border:1px solid var(--border);border-radius:5px;color:var(--text);font-size:13px">
+    <input id="sb-key" type="text" placeholder="eyJ… (anon public key)" style="padding:8px 10px;background:var(--bg4);border:1px solid var(--border);border-radius:5px;color:var(--text);font-size:13px">
+  </div>
+  <button class="bp" onclick="connectSupabase()" style="width:100%">Save &amp; Connect</button>
+</div>
+<div style="background:var(--bg3);border:1px solid var(--border);border-radius:7px;padding:18px;margin-bottom:24px">
+  <div style="font-size:12px;font-weight:600;color:var(--muted);margin-bottom:10px;text-transform:uppercase;letter-spacing:.06em">Google Apps Script</div>
+  <div style="font-size:12px;color:var(--muted);margin-bottom:8px">Optional — only needed for PCGS 🏆 coin lookup.</div>
+  <div style="display:flex;gap:8px">
+    <input type="text" id="gas-url" placeholder="https://script.google.com/macros/s/.../exec" style="flex:1;padding:8px 10px;background:var(--bg4);border:1px solid var(--border);border-radius:5px;color:var(--text);font-size:13px">
+    <button class="bp" onclick="connectGAS()">Connect</button>
+  </div>
+</div>
+<div class="stt">Appearance</div>
+<div style="background:var(--bg3);border:1px solid var(--border);border-radius:7px;padding:18px;margin-bottom:24px">
+  <div style="font-size:11px;color:var(--dim);margin-bottom:12px">Click a theme to switch instantly.</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+    ${tb('dark','#0b0a08','#c9a84c','Dark Gold — default')}
+    ${tb('theme-antiquity','#f7f0de','#8b5e14','Antiquity — light parchment')}
+    ${tb('theme-steel','#090c12','#4a88c8','Steel Vault — cool dark')}
+    ${tb('theme-emerald','#060e08','#3ab868','Emerald — forest dark')}
+  </div>
+</div>
+<div class="stt">Spot Prices</div>
+<div style="background:var(--bg3);border:1px solid var(--border);border-radius:7px;padding:18px;margin-bottom:24px">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
+    <div style="background:var(--bg2);padding:8px;border-radius:4px;font-size:12px">Gold <strong style="color:var(--gold)">$${SPOTS.gold.toFixed(2)}/oz</strong></div>
+    <div style="background:var(--bg2);padding:8px;border-radius:4px;font-size:12px">Silver <strong style="color:var(--gold)">$${SPOTS.silver.toFixed(2)}/oz</strong></div>
+    <div style="background:var(--bg2);padding:8px;border-radius:4px;font-size:12px">Platinum <strong style="color:var(--gold)">$${SPOTS.platinum.toFixed(2)}/oz</strong></div>
+    <div style="background:var(--bg2);padding:8px;border-radius:4px;font-size:12px">Palladium <strong style="color:var(--gold)">$${SPOTS.palladium.toFixed(2)}/oz</strong></div>
+  </div>
+  <div style="font-size:11px;color:var(--green)">● Live prices — auto-refreshed on dashboard load</div>
+</div>
+<div class="stt">Data Management</div>
+<div style="background:var(--bg3);border:1px solid var(--border);border-radius:7px;padding:18px">
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <button class="bg" onclick="alert('Exporting ${ALL_ITEMS.length} records…\\n\\nFile: collectibles_vault_${new Date().toISOString().slice(0,10).replace(/-/g,'')}.xlsx')">↓ Export Full Collection (XLSX)</button>
+    <button class="bg" onclick="alert('CSV exported.')">↓ Export All (CSV)</button>
+    <button class="bg" style="color:var(--red)" onclick="if(confirm('Clear all local cache?')&&confirm('Are you sure?'))alert('Local data cleared.')">⚠ Clear Local Cache</button>
+  </div>
+</div>`;
+}
+
+function setTheme(t){
+  document.body.className='';if(t!=='dark')document.body.classList.add(t);
+  if(ST.view==='settings')renderSettings();
+}
+function connectSupabase(){const u=document.getElementById('sb-url')?.value.trim(),k=document.getElementById('sb-key')?.value.trim();if(!u||!k){alert('Both URL and Anon Key are required.');return;}alert('✓ Connecting to Supabase…\n\n'+u+'\n\nDemo mode: Connection simulated.');}
+function connectGAS(){const u=document.getElementById('gas-url')?.value.trim();if(!u){alert('Enter your GAS URL.');return;}alert('✓ GAS connected (PCGS proxy only)\n\nDemo mode: Connection simulated.');}
+
+// ── INIT ──────────────────────────────────────────────────────
+buildFlat();
+nav('dash');
+</script>
+</body>
+</html>
